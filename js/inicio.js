@@ -11,6 +11,9 @@
     var v = document.querySelector('meta[name="viewport"]');
     if (v) v.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1');
   }
+  /* Al recargar, la página abre arriba (o en la sección del enlace) y no donde el navegador
+     recuerde: el alto cambia mientras cargan las fotos y esa posición guardada caía en otra sección. */
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { /* queda el comportamiento del navegador */ }
   /* Tema e idioma: oscuro por defecto; el idioma sale de ?lang= o de lo guardado. */
   try {
     var t = localStorage.getItem('sos-tema');

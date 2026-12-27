@@ -33,7 +33,6 @@ window.I18N = (function () {
     '{n} fotos, desliza': '{n} photos, swipe',
     'Foto {i} de la entrega en {l}': 'Photo {i} of the delivery in {l}',
     'Contacto:': 'Contact:',
-    'Síguenos:': 'Follow us:',
     'Sigue la colecta en redes': 'Follow the fundraiser on social media',
     'Síguenos y comparte nuestras publicaciones: así llegan a más gente que puede ayudar.': 'Follow us and share our posts so they reach more people who can help.',
     'Seguir': 'Follow',

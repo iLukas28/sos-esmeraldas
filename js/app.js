@@ -103,10 +103,9 @@ function iniciarSitio() {
     var hayX = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]{1,15}$/.test(o.x || '');
     var hayIG = /^https:\/\/www\.instagram\.com\/[A-Za-z0-9_.]{1,30}$/.test(o.instagram || '');
     function usuario(url) { return '@' + url.split('/').pop(); }
-    if (hayX) { $('red-x').href = $('pie-x').href = o.x; $('red-x-usuario').textContent = usuario(o.x); $('red-x').hidden = $('pie-x').hidden = false; }
-    if (hayIG) { $('red-ig').href = $('pie-ig').href = o.instagram; $('red-ig-usuario').textContent = usuario(o.instagram); $('red-ig').hidden = $('pie-ig').hidden = false; }
-    $('pie-redes-sep').hidden = !(hayX && hayIG);
-    $('redes').hidden = $('pie-redes').hidden = !(hayX || hayIG);
+    if (hayX) { $('red-x').href = o.x; $('red-x-usuario').textContent = usuario(o.x); $('red-x').hidden = false; }
+    if (hayIG) { $('red-ig').href = o.instagram; $('red-ig-usuario').textContent = usuario(o.instagram); $('red-ig').hidden = false; }
+    $('redes').hidden = !(hayX || hayIG);
     if (C.cifrasAl) {
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(C.cifrasAl);
       if (m) {
@@ -749,6 +748,30 @@ function iniciarSitio() {
   pintarPublicaciones();
   cifrasFijas();
   cargar();
+
+  /* Si la dirección trae una sección (#donar), la página se mantiene en ella mientras cargan
+     las fotos, las cifras y la publicación incrustada, que cambian el alto de lo que hay arriba.
+     En cuanto la persona toca o desplaza, se deja de ajustar. */
+  (function () {
+    var id = location.hash.slice(1), destino = /^[\w-]+$/.test(id) ? document.getElementById(id) : null;
+    if (!destino) return;
+    var libre = false, raiz = document.documentElement;
+    function soltar() { libre = true; }
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, soltar, { passive: true, once: true }); });
+    function alinear() {
+      if (libre || destino.hidden) return;
+      raiz.style.scrollBehavior = 'auto';      /* sin animación: es un ajuste, no un viaje */
+      destino.scrollIntoView();
+      raiz.style.scrollBehavior = '';
+    }
+    alinear();
+    window.addEventListener('load', alinear);
+    if ('ResizeObserver' in window) {
+      var vigia = new ResizeObserver(alinear);
+      vigia.observe(document.querySelector('main'));
+      setTimeout(function () { vigia.disconnect(); }, 8000);
+    }
+  })();
 }
 /* En inglés se espera a que llegue el diccionario; en español se empieza de una. */
 if (window.I18N_PENDIENTE) document.addEventListener('i18n-listo', iniciarSitio, { once: true }); else iniciarSitio();
