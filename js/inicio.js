@@ -1,7 +1,7 @@
 /* Se carga en la cabecera, antes de pintar la página. */
 (function () {
   /* El panel del equipo no se muestra dentro de un marco de otra página. */
-  if (/admin\.html$/.test(location.pathname) && window.top !== window.self) {
+  if (/\/admin(\.html)?\/?$/.test(location.pathname) && window.top !== window.self) {
     document.documentElement.style.display = 'none';
     try { window.top.location = window.self.location.href; } catch (e) { /* el marco no lo permite: queda oculto */ }
     return;
