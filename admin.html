@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es-EC">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://hitxcfxysfzfswgpbzyx.supabase.co; font-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="js/inicio.js?v=23"></script>
+<meta name="robots" content="noindex, nofollow">
+<title>Equipo · SOS Esmeraldas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%23fff'/%3E%3Cpath d='M1 17c5-3 10-3 15 0s10 3 15 0v6a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8z' fill='%230f7a55'/%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='none' stroke='%230f7a55' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilos.css?v=23">
+<link rel="apple-touch-icon" sizes="180x180" href="https://ilukas28.github.io/sos-esmeraldas/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://ilukas28.github.io/sos-esmeraldas/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://ilukas28.github.io/sos-esmeraldas/icono-192.png">
+<link rel="shortcut icon" href="https://ilukas28.github.io/sos-esmeraldas/favicon.ico">
+<link rel="manifest" href="sitio.webmanifest">
+</head>
+<body class="admin">
+<header class="top">
+  <div class="wrap top__in">
+    <a class="marca" href="./"><svg class="logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><clipPath id="logo-clip"><rect x="1" y="1" width="30" height="30" rx="8"/></clipPath></defs><g clip-path="url(#logo-clip)"><rect width="32" height="32" fill="#fff"/><path class="logo__ola" d="M-32 17c5-3 11-3 16 0s11 3 16 0 11-3 16 0 11 3 16 0 11-3 16 0 11 3 16 0V34H-32z" fill="#0f7a55"/></g><rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="#0f7a55" stroke-width="2"/></svg><span>SOS Esmeraldas</span></a>
+    <button class="btn btn--linea-osc btn--sm" type="button" id="cambiar-clave" hidden>Cambiar contraseña</button>
+    <button class="btn btn--linea-osc btn--sm" type="button" id="salir" hidden>Salir</button>
+  </div>
+</header>
+
+<main class="wrap panel">
+
+  <p class="vacio" id="sin-base" hidden>Falta conectar la base de datos. Avisa a quien administra el sitio.</p>
+
+  <form class="login" id="login" hidden novalidate>
+    <h1>Acceso del equipo</h1>
+    <div class="campo">
+      <label for="l-correo">Correo</label>
+      <input id="l-correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required>
+    </div>
+    <div class="campo">
+      <label for="l-clave">Contraseña</label>
+      <div class="clave">
+        <input id="l-clave" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" required>
+        <button class="ver-clave" type="button" aria-label="Mostrar contraseña" aria-pressed="false" data-para="l-clave">
+          <svg class="ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="ojo-cerrado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="error" id="l-error" hidden></p>
+    <button class="btn btn--verde btn--ancho" type="submit">Entrar</button>
+    <button class="enlace" type="button" id="ir-recuperar">¿Olvidaste tu contraseña?</button>
+  </form>
+
+  <form class="login" id="recuperar" hidden novalidate>
+    <h1>Recuperar contraseña</h1>
+    <p class="suave">Escribe el correo de la cuenta. Te enviaremos un enlace para crear una contraseña nueva.</p>
+    <div class="campo">
+      <label for="r-correo">Correo</label>
+      <input id="r-correo" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required>
+    </div>
+    <p class="error" id="r-error" hidden></p>
+    <p class="ayuda" id="r-ok" hidden></p>
+    <button class="btn btn--verde btn--ancho" type="submit">Enviar enlace</button>
+    <button class="enlace" type="button" id="volver-login">Volver a entrar</button>
+  </form>
+
+  <form class="login" id="nueva-clave" hidden novalidate>
+    <h1 id="n-titulo">Crear contraseña nueva</h1>
+    <div class="campo">
+      <label for="n-clave">Contraseña nueva</label>
+      <div class="clave">
+        <input id="n-clave" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" minlength="8" required>
+        <button class="ver-clave" type="button" aria-label="Mostrar contraseña" aria-pressed="false" data-para="n-clave">
+          <svg class="ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="ojo-cerrado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
+      <p class="ayuda">Mínimo 8 caracteres. No uses una que ya hayas compartido.</p>
+    </div>
+    <div class="campo">
+      <label for="n-clave2">Repite la contraseña</label>
+      <div class="clave">
+        <input id="n-clave2" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" minlength="8" required>
+        <button class="ver-clave" type="button" aria-label="Mostrar contraseña" aria-pressed="false" data-para="n-clave2">
+          <svg class="ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="ojo-cerrado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="error" id="n-error" hidden></p>
+    <button class="btn btn--verde btn--ancho" type="submit">Guardar contraseña</button>
+    <button class="enlace" type="button" id="n-cancelar" hidden>Cancelar</button>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="panel__cab">
+      <h1>Panel del equipo</h1>
+      <p class="suave" id="p-resumen"></p>
+    </div>
+    <p class="aviso-ok" id="p-aviso" hidden></p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="pedidos" aria-selected="true">Pedidos de ayuda <b id="n-pedidos">0</b></button>
+      <button class="tab" role="tab" data-tab="donaciones" aria-selected="false">Donaciones <b id="n-donaciones">0</b></button>
+      <button class="tab" role="tab" data-tab="gastos" aria-selected="false">Gastos y facturas</button>
+    </div>
+
+    <div id="t-pedidos">
+      <div class="fichas" id="lista-pedidos"></div>
+      <p class="estado-msg" id="msg-pedidos">Cargando…</p>
+    </div>
+
+    <div id="t-donaciones" hidden>
+      <div class="fichas" id="lista-donaciones"></div>
+      <p class="estado-msg" id="msg-donaciones">Cargando…</p>
+    </div>
+
+    <div id="t-gastos" hidden>
+      <form class="form-gasto" id="form-gasto" novalidate>
+        <h3>Publicar una compra</h3>
+        <div class="campo-fila">
+          <div class="campo"><label for="g-fecha">Fecha</label><input id="g-fecha" type="date" required></div>
+          <div class="campo"><label for="g-monto">Monto en dólares</label><input id="g-monto" type="number" inputmode="decimal" min="0.01" step="0.01" required></div>
+        </div>
+        <div class="campo"><label for="g-concepto">Qué se compró</label><input id="g-concepto" type="text" maxlength="200" required></div>
+        <div class="campo-fila">
+          <div class="campo"><label for="g-categoria">Categoría</label>
+            <select id="g-categoria"><option>Agua y alimentos</option><option>Higiene</option><option>Abrigo</option><option>Limpieza</option><option>Transporte</option><option>Otros</option></select>
+          </div>
+          <div class="campo"><label for="g-proveedor">Proveedor</label><input id="g-proveedor" type="text" maxlength="120"></div>
+        </div>
+        <div class="campo"><label for="g-entregado">Dónde se entregó <span class="opc">opcional</span></label><input id="g-entregado" type="text" maxlength="160"></div>
+        <div class="campo"><label for="g-factura">Factura (PDF o foto)</label><input id="g-factura" type="file" accept="image/*,application/pdf" required>
+          <p class="ayuda">La factura queda pública. Tapa antes los datos personales que no deban verse.</p></div>
+        <p class="error" id="g-error" hidden></p>
+        <button class="btn btn--verde" type="submit">Publicar compra</button>
+      </form>
+      <div class="fichas" id="lista-gastos"></div>
+      <p class="estado-msg" id="msg-gastos">Cargando…</p>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js?v=23"></script>
+<script src="js/api.js?v=23"></script>
+<script src="js/admin.js?v=23"></script>
+</body>
+</html>

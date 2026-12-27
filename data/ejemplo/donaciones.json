@@ -1,0 +1,8 @@
+[
+  { "fecha": "2026-12-27", "nombre": "Donante de ejemplo 1", "monto": 50, "comprobante": "0001", "mensaje": "Fuerza, Esmeraldas.", "verificada": true },
+  { "fecha": "2026-12-27", "nombre": "Anónimo", "monto": 20, "comprobante": "0002", "mensaje": "", "verificada": true },
+  { "fecha": "2026-12-27", "nombre": "Donante de ejemplo 2", "monto": 100, "comprobante": "0003", "mensaje": "Desde Quito, con cariño.", "verificada": true },
+  { "fecha": "2026-12-28", "nombre": "Donante de ejemplo 3", "monto": 35.5, "comprobante": "0004", "mensaje": "", "verificada": true },
+  { "fecha": "2026-12-28", "nombre": "Donante de ejemplo 4", "monto": 250, "comprobante": "0005", "mensaje": "De parte de todo el equipo.", "verificada": true },
+  { "fecha": "2026-12-28", "nombre": "Donante de ejemplo 5", "monto": 15, "comprobante": "0006", "mensaje": "", "verificada": false }
+]

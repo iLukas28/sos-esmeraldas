@@ -1,0 +1,5 @@
+[
+  { "fecha": "2026-12-28", "concepto": "60 botellones de agua de 6 litros", "categoria": "Agua y alimentos", "proveedor": "Proveedor de ejemplo A", "monto": 96, "factura": "", "entregadoEn": "Albergue de ejemplo" },
+  { "fecha": "2026-12-28", "concepto": "40 kits de higiene familiar", "categoria": "Higiene", "proveedor": "Proveedor de ejemplo B", "monto": 148.4, "factura": "", "entregadoEn": "Albergue de ejemplo" },
+  { "fecha": "2026-12-29", "concepto": "25 colchonetas y 25 cobijas", "categoria": "Abrigo", "proveedor": "Proveedor de ejemplo C", "monto": 112.5, "factura": "", "entregadoEn": "Albergue de ejemplo" }
+]
