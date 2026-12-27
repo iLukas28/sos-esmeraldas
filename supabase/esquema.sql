@@ -201,3 +201,15 @@ create trigger limitar_envios before insert on public.pedidos for each row execu
 alter table public.pedidos drop constraint if exists pedidos_fotos_ruta;
 alter table public.pedidos add constraint pedidos_fotos_ruta
   check (array_to_string(fotos, '|') ~ '^(pedidos/[A-Za-z0-9._/-]+(\||$))*$');
+
+-- Todo lo que la portada necesita, en una sola consulta.
+create or replace function public.portada_publica() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'resumen', public.resumen_publico(),
+    'donantes', coalesce((select json_agg(d) from public.donantes_publicos() d), '[]'::json),
+    'gastos', coalesce((select json_agg(g order by g.fecha desc) from public.gastos g), '[]'::json)
+  );
+$$;
+revoke all on function public.portada_publica() from public;
+grant execute on function public.portada_publica() to anon, authenticated;

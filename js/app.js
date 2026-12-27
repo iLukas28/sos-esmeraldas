@@ -1,6 +1,6 @@
 /* SOS Esmeraldas: pinta la página pública.
    Con Supabase configurado lee y guarda ahí; sin él, usa los JSON de /data. */
-(function () {
+function iniciarSitio() {
   'use strict';
 
   var C = window.CAMPANA || {};
@@ -218,7 +218,14 @@
       var img = el('img');
       var desc = T(f.descripcion || '');
       img.src = f.archivo; img.alt = desc; img.loading = 'lazy'; img.decoding = 'async';
-      fig.appendChild(img);
+      /* Si hay versión liviana (WebP) se usa esa; la original queda de respaldo. */
+      if (/^fotos\/[\w.-]+\.webp$/.test(String(f.ligera || ''))) {
+        var pic = el('picture'), src = el('source');
+        src.type = 'image/webp'; src.srcset = f.ligera;
+        pic.appendChild(src); pic.appendChild(img); fig.appendChild(pic);
+      } else {
+        fig.appendChild(img);
+      }
       var pie = [desc, f.credito ? T('Foto: {c}', { c: f.credito }) : ''].filter(Boolean).join(' ');
       if (pie) fig.appendChild(el('figcaption', null, pie));
       img.width = 1600; img.height = 1200;
@@ -257,39 +264,59 @@
     } else { cargar(); }
   }
 
+  function armar(resumen, donantes, gastos) {
+    var don = (donantes || []).map(function (d) {
+      return { nombre: d.publicar_como, monto: d.monto, fecha: d.fecha, mensaje: d.mensaje, verificada: true };
+    });
+    var pend = (resumen && Number(resumen.pendientes)) || 0;
+    for (var i = 0; i < pend; i++) don.push({ verificada: false });
+    var gas = (gastos || []).map(function (g) {
+      return { fecha: g.fecha, concepto: g.concepto, categoria: g.categoria, proveedor: g.proveedor, monto: g.monto,
+        entregadoEn: g.entregado_en, factura: g.factura_path ? SB.urlPublica('facturas', g.factura_path) : '' };
+    });
+    return [don, gas, null];
+  }
+  /* Una sola consulta trae todo; si esa función no existe todavía, se usan las tres de antes. */
   function desdeBase() {
-    return Promise.all([
-      SB.rpc('resumen_publico'), SB.rpc('donantes_publicos'),
-      SB.listar('gastos', 'select=*&order=fecha.desc')
-    ]).then(function (r) {
-      var don = (r[1] || []).map(function (d) {
-        return { nombre: d.publicar_como, monto: d.monto, fecha: d.fecha, mensaje: d.mensaje, verificada: true };
-      });
-      var pend = (r[0] && Number(r[0].pendientes)) || 0;
-      for (var i = 0; i < pend; i++) don.push({ verificada: false });
-      var gas = (r[2] || []).map(function (g) {
-        return { fecha: g.fecha, concepto: g.concepto, categoria: g.categoria, proveedor: g.proveedor, monto: g.monto,
-          entregadoEn: g.entregado_en, factura: g.factura_path ? SB.urlPublica('facturas', g.factura_path) : '' };
-      });
-      return [don, gas, null];
+    return SB.rpc('portada_publica').then(function (p) {
+      if (!p || !p.resumen) throw new Error('sin datos');
+      return armar(p.resumen, p.donantes, p.gastos);
+    }).catch(function () {
+      return Promise.all([SB.rpc('resumen_publico'), SB.rpc('donantes_publicos'), SB.listar('gastos', 'select=*&order=fecha.desc')])
+        .then(function (r) { return armar(Array.isArray(r[0]) ? r[0][0] : r[0], r[1], r[2]); });
     }).catch(function () { return [null, null, null]; });
   }
 
+  /* Las últimas cifras vistas se guardan en el teléfono: la próxima visita las muestra al
+     instante mientras llegan las nuevas. Son los mismos datos públicos de la página. */
+  var GUARDADO = 'sos-cifras';
+  function pintarCifras(don, gas) {
+    var ok = pintarDonantes(don);
+    pintarGastos(gas);
+    pintarTotales(ok, gas);
+    $('don-mas').onclick = function () { verTodas = true; pintarDonantes(don); };
+  }
+
   function cargar() {
-    var fuente = (SB.activo && !DEMO)
-      ? desdeBase().then(function (r) { return leer('fotos.json').then(function (f) { r[2] = f; return r; }); })
+    var conBase = SB.activo && !DEMO;
+    if (conBase) {
+      try {
+        var g = JSON.parse(localStorage.getItem(GUARDADO) || 'null');
+        if (g && Array.isArray(g.don) && Array.isArray(g.gas)) pintarCifras(g.don, g.gas);
+      } catch (e) { /* sin almacenamiento o dato dañado: se espera a la red */ }
+    }
+    var fuente = conBase
+      ? Promise.all([desdeBase(), leer('fotos.json')]).then(function (r) { r[0][2] = r[1]; return r[0]; })
       : Promise.all([leer('donaciones.json'), leer('gastos.json'), DEMO ? Promise.resolve([]) : leer('fotos.json')]);
     fuente.then(function (r) {
       var don = r[0], gas = r[1];
       if (don === null || gas === null) {
         $('m-pie').textContent = 'No pudimos cargar las cifras. Recarga la página en un momento.';
+      } else if (conBase) {
+        try { localStorage.setItem(GUARDADO, JSON.stringify({ don: don, gas: gas })); } catch (e) { /* sin almacenamiento */ }
       }
-      don = don || []; gas = gas || [];
-      var ok = pintarDonantes(don);
-      pintarGastos(gas);
-      pintarTotales(ok, gas);
+      if (don !== null && gas !== null) pintarCifras(don, gas);
       pintarFotos(r[2]);
-      $('don-mas').onclick = function () { verTodas = true; pintarDonantes(don); };
     });
   }
 
@@ -613,4 +640,6 @@
   pintarPublicaciones();
   contar();
   cargar();
-})();
+}
+/* En inglés se espera a que llegue el diccionario; en español se empieza de una. */
+if (window.I18N_PENDIENTE) document.addEventListener('i18n-listo', iniciarSitio, { once: true }); else iniciarSitio();

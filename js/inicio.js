@@ -21,4 +21,23 @@
       if (l === 'en') document.documentElement.lang = 'en';
     }
   } catch (e) { /* sin almacenamiento: queda oscuro y en español */ }
+
+  /* En español no hace falta el diccionario: basta esta versión mínima. El diccionario de
+     inglés (js/i18n.js) se descarga solo cuando la página se abre en inglés. */
+  if (document.documentElement.hasAttribute('data-traducible')) {
+    if (document.documentElement.lang === 'en') {
+      window.I18N_PENDIENTE = true;
+      var yo = document.currentScript, v = yo && /\?v=\d+/.exec(yo.src || ''), d = document.createElement('script');
+      d.src = 'js/i18n.js' + (v ? v[0] : '');
+      d.onerror = function () { window.I18N = minimo(); window.I18N_PENDIENTE = false; document.dispatchEvent(new Event('i18n-listo')); };
+      document.head.appendChild(d);
+    } else {
+      window.I18N = minimo();
+    }
+  }
+  function minimo() {
+    return { lang: 'es', loc: 'es-EC', t: function (es, vars) {
+      var s = es, k; for (k in vars || {}) s = s.split('{' + k + '}').join(vars[k]); return s;
+    } };
+  }
 })();

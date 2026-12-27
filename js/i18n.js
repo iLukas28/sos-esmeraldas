@@ -1,5 +1,5 @@
 /* Traducción al inglés.
-   El idioma lo fija el script del <head> (html lang). En inglés se reemplaza cada texto
+   Solo se descarga cuando la página se abre en inglés (lo decide js/inicio.js). Reemplaza cada texto
    por su equivalente del diccionario, también los que el sitio escribe después.
    I18N.t('texto {n}', { n: 3 }) sirve para las frases con datos. */
 window.I18N = (function () {
@@ -373,14 +373,22 @@ window.I18N = (function () {
     document.title = TITULO_EN;
     var d = document.querySelector('meta[name="description"]');
     if (d) d.setAttribute('content', DESC_EN);
-    recorrer(document.body);
-    new MutationObserver(function (cambios) {
-      cambios.forEach(function (c) {
-        if (c.type === 'characterData') { if (!omitir(c.target)) texto(c.target); }
-        else c.addedNodes.forEach(recorrer);
-      });
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    var empezar = function () {
+      recorrer(document.body);
+      new MutationObserver(function (cambios) {
+        cambios.forEach(function (c) {
+          if (c.type === 'characterData') { if (!omitir(c.target)) texto(c.target); }
+          else c.addedNodes.forEach(recorrer);
+        });
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    };
+    /* Este archivo puede llegar antes de que el navegador termine de leer la página. */
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', empezar); else empezar();
   }
 
   return { lang: lang, loc: lang === 'en' ? 'en-US' : 'es-EC', t: t };
 })();
+/* Avisa a la página que el diccionario ya está. */
+window.I18N_PENDIENTE = false;
+document.dispatchEvent(new Event('i18n-listo'));
+

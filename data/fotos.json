@@ -1,7 +1,7 @@
 [
-  { "archivo": "fotos/01-vista-aerea.jpg", "descripcion": "Barrios enteros bajo el agua tras el desbordamiento de los ríos.", "credito": "" },
-  { "archivo": "fotos/02-calle-con-lodo.jpg", "descripcion": "Militares y vecinos suben entre el lodo hacia la zona de un deslizamiento.", "credito": "" },
-  { "archivo": "fotos/03-remocion-escombros.jpg", "descripcion": "Vecinos remueven lodo y escombros con sus propias manos.", "credito": "" },
-  { "archivo": "fotos/04-calle-inundada.jpg", "descripcion": "Familias con el agua a las rodillas en una calle inundada.", "credito": "" },
-  { "archivo": "fotos/05-via-inundada.jpg", "descripcion": "Una vía principal convertida en río.", "credito": "" }
+  {"archivo": "fotos/01-vista-aerea.jpg", "descripcion": "Barrios enteros bajo el agua tras el desbordamiento de los ríos.", "credito": "", "ligera": "fotos/portada-720.webp"},
+  {"archivo": "fotos/02-calle-con-lodo.jpg", "descripcion": "Militares y vecinos suben entre el lodo hacia la zona de un deslizamiento.", "credito": "", "ligera": "fotos/02-calle-con-lodo.webp"},
+  {"archivo": "fotos/03-remocion-escombros.jpg", "descripcion": "Vecinos remueven lodo y escombros con sus propias manos.", "credito": "", "ligera": "fotos/03-remocion-escombros.webp"},
+  {"archivo": "fotos/04-calle-inundada.jpg", "descripcion": "Familias con el agua a las rodillas en una calle inundada.", "credito": "", "ligera": "fotos/04-calle-inundada.webp"},
+  {"archivo": "fotos/05-via-inundada.jpg", "descripcion": "Una vía principal convertida en río.", "credito": "", "ligera": "fotos/05-via-inundada.webp"}
 ]
