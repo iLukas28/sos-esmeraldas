@@ -137,10 +137,21 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 on conflict (id) do update set
   public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
+-- Tope de archivos subidos por el público: cantidad por hora y espacio total.
+create or replace function public.cupo_subidas_ok() returns boolean
+language sql stable security definer set search_path = public, storage as $$
+  select (select count(*) from storage.objects where bucket_id = 'privado' and created_at > now() - interval '1 hour') < 600
+     and (select coalesce(sum((metadata->>'size')::bigint), 0) from storage.objects where bucket_id = 'privado') < 700 * 1024 * 1024;
+$$;
+revoke all on function public.cupo_subidas_ok() from public;
+grant execute on function public.cupo_subidas_ok() to anon, authenticated;
+
 drop policy if exists "privado: cualquiera sube" on storage.objects;
 create policy "privado: cualquiera sube" on storage.objects
   for insert to anon, authenticated
-  with check (bucket_id = 'privado' and ((storage.foldername(name))[1] in ('comprobantes', 'pedidos')));
+  with check (bucket_id = 'privado'
+    and (storage.foldername(name))[1] = any (array['comprobantes', 'pedidos'])
+    and public.cupo_subidas_ok());
 drop policy if exists "privado: el equipo lee" on storage.objects;
 create policy "privado: el equipo lee" on storage.objects
   for select to authenticated using (bucket_id = 'privado' and public.es_admin());
@@ -162,3 +173,31 @@ create policy "facturas: el equipo borra" on storage.objects
 --   insert into public.admins (user_id)
 --   select id from auth.users where email = 'CORREO_DEL_ADMIN'
 --   on conflict do nothing;
+
+-- ───────── Límites contra envíos masivos ─────────
+create index if not exists donaciones_creado_idx on public.donaciones (creado);
+create index if not exists pedidos_creado_idx on public.pedidos (creado);
+
+create or replace function public.limitar_envios() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  -- La fecha de registro la pone el servidor: quien no es del equipo no puede falsearla.
+  if not coalesce(public.es_admin(), false) then new.creado := now(); end if;
+  execute format('select count(*) from public.%I where creado > now() - interval ''1 hour''', tg_table_name) into n;
+  if n >= 300 then
+    raise exception 'Demasiados envíos en la última hora. Intenta de nuevo más tarde.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+revoke all on function public.limitar_envios() from public, anon, authenticated;
+
+drop trigger if exists limitar_envios on public.donaciones;
+create trigger limitar_envios before insert on public.donaciones for each row execute function public.limitar_envios();
+drop trigger if exists limitar_envios on public.pedidos;
+create trigger limitar_envios before insert on public.pedidos for each row execute function public.limitar_envios();
+
+-- Las fotos de un pedido solo pueden apuntar a la carpeta de pedidos.
+alter table public.pedidos drop constraint if exists pedidos_fotos_ruta;
+alter table public.pedidos add constraint pedidos_fotos_ruta
+  check (array_to_string(fotos, '|') ~ '^(pedidos/[A-Za-z0-9._/-]+(\||$))*$');
