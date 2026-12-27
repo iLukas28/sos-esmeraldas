@@ -320,6 +320,16 @@
   function hoyISO() { var h = new Date(); return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); }
   $('g-fecha').max = hoyISO(); $('g-fecha').value = hoyISO();
 
+  $('g-factura').addEventListener('change', function () {
+    var f = this.files[0], info = $('g-factura-info');
+    if (!f) { info.textContent = 'Una foto se optimiza sola antes de subirla.'; return; }
+    info.textContent = 'Optimizando…';
+    SB.comprimir(f, 1800, 500).then(function (b) {
+      if ($('g-factura').files[0] !== f) return;
+      info.textContent = 'Lista para subir: ' + SB.peso(b.size) + (b.size < f.size * 0.95 ? ' (antes ' + SB.peso(f.size) + ').' : '.');
+    });
+  });
+
   $('form-gasto').addEventListener('submit', function (e) {
     e.preventDefault();
     var form = this, err = $('g-error'), archivo = $('g-factura').files[0];
@@ -333,14 +343,14 @@
     if (msg) return;
     var b = form.querySelector('button[type="submit"]'); b.disabled = true; b.textContent = 'Publicando…';
     var id = SB.uuid();
-    SB.comprimir(archivo, 2000).then(function (blob) {
+    SB.comprimir(archivo, 1800, 500).then(function (blob) {
       var ext = blob.type === 'application/pdf' ? 'pdf' : (blob.type === 'image/png' ? 'png' : (blob.type === 'image/webp' ? 'webp' : 'jpg'));
       var ruta = v.fecha + '-' + id.slice(0, 8) + '.' + ext;
       return SB.subir('facturas', ruta, blob).then(function () { return ruta; });
     }).then(function (ruta) {
       v.id = id; v.factura_path = ruta;
       return SB.insertar('gastos', v);
-    }).then(function () { form.reset(); $('g-fecha').value = hoyISO(); return cargarGastos(); })
+    }).then(function () { form.reset(); $('g-fecha').value = hoyISO(); $('g-factura-info').textContent = 'Una foto se optimiza sola antes de subirla.'; return cargarGastos(); })
       .catch(function (e2) { fallo(e2); err.textContent = 'No se pudo publicar la compra. Revisa el archivo (máximo 10 MB) y tu conexión.'; err.hidden = false; })
       .then(function () { b.disabled = false; b.textContent = 'Publicar compra'; });
   });

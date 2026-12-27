@@ -20,6 +20,7 @@ window.SB = (function () {
     for (k in extra || {}) h[k] = extra[k];
     return h;
   }
+  var memo = typeof WeakMap === 'function' ? new WeakMap() : { get: function () {}, set: function () {} };
   function pedir(ruta, opt) {
     return fetch(BASE + ruta, opt).then(function (r) {
       if (!r.ok) {
@@ -95,16 +96,59 @@ window.SB = (function () {
       });
     },
 
-    /* Reduce una foto a un JPEG de máximo `lado` px. Devuelve el archivo original si no es imagen. */
-    comprimir: function (archivo, lado) {
-      if (!/^image\//.test(archivo.type) || typeof createImageBitmap !== 'function') return Promise.resolve(archivo);
-      return createImageBitmap(archivo).then(function (bmp) {
-        var escala = Math.min(1, (lado || 1600) / Math.max(bmp.width, bmp.height));
+    /* Optimiza una foto antes de subirla: la reduce a un JPEG de máximo `lado` px y baja la
+       calidad por pasos hasta que pese menos de `maxKB`. Un PDF u otro archivo vuelve tal cual.
+       El resultado se guarda por archivo, así elegir la foto y enviarla no la procesa dos veces. */
+    comprimir: function (archivo, lado, maxKB) {
+      if (!/^image\//.test(archivo.type)) return Promise.resolve(archivo);
+      lado = lado || 1600; maxKB = maxKB || 350;
+      var clave = lado + '/' + maxKB, hechos = memo.get(archivo);
+      if (!hechos) { hechos = {}; memo.set(archivo, hechos); }
+      if (hechos[clave]) return hechos[clave];
+
+      function abrir() {
+        var conBitmap = typeof createImageBitmap === 'function'
+          ? createImageBitmap(archivo, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(archivo); })
+          : Promise.reject();
+        return conBitmap.catch(function () {
+          /* Respaldo para navegadores o formatos que createImageBitmap no abre. */
+          return new Promise(function (ok, mal) {
+            var url = URL.createObjectURL(archivo), img = new Image();
+            img.onload = function () { URL.revokeObjectURL(url); ok(img); };
+            img.onerror = function () { URL.revokeObjectURL(url); mal(new Error('no se pudo leer la imagen')); };
+            img.src = url;
+          });
+        });
+      }
+      function pintar(img, max, calidad) {
+        var ancho = img.naturalWidth || img.width, alto = img.naturalHeight || img.height;
+        var escala = Math.min(1, max / Math.max(ancho, alto));
         var c = document.createElement('canvas');
-        c.width = Math.round(bmp.width * escala); c.height = Math.round(bmp.height * escala);
-        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-        return new Promise(function (ok) { c.toBlob(function (b) { ok(b || archivo); }, 'image/jpeg', 0.82); });
+        c.width = Math.max(1, Math.round(ancho * escala)); c.height = Math.max(1, Math.round(alto * escala));
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);   /* un PNG transparente no queda negro */
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', calidad); });
+      }
+      var PASOS = [[1, 0.8], [1, 0.68], [0.8, 0.62], [0.65, 0.56]];
+      hechos[clave] = abrir().then(function (img) {
+        function paso(i) {
+          return pintar(img, lado * PASOS[i][0], PASOS[i][1]).then(function (b) {
+            if (!b) return archivo;
+            if (b.size <= maxKB * 1024 || i === PASOS.length - 1) return b;
+            return paso(i + 1);
+          });
+        }
+        return paso(0);
+      }).then(function (b) {
+        /* Si la foto ya venía liviana y en un formato aceptado, se queda como estaba. */
+        return (b.size >= archivo.size && /^image\/(jpeg|png|webp)$/.test(archivo.type)) ? archivo : b;
       }).catch(function () { return archivo; });
+      return hechos[clave];
+    },
+    /* Texto de un peso: 210 KB, 3,8 MB. */
+    peso: function (bytes) {
+      return bytes >= 1048576 ? (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
     },
     uuid: function () {
       if (window.crypto && crypto.randomUUID) return crypto.randomUUID();

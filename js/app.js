@@ -392,7 +392,7 @@
     if (SB.activo) {
       var id = SB.uuid();
       boton.disabled = true; boton.textContent = 'Enviando…';
-      var subida = !foto ? Promise.resolve(null) : SB.comprimir(foto, 1600).then(function (blob) {
+      var subida = !foto ? Promise.resolve(null) : SB.comprimir(foto, 1400, 300).then(function (blob) {
         var ext = blob.type === 'application/pdf' ? 'pdf' : (blob.type === 'image/png' ? 'png' : (blob.type === 'image/webp' ? 'webp' : 'jpg'));
         var ruta = 'comprobantes/' + id + '.' + ext;
         return SB.subir('privado', ruta, blob).then(function () { return ruta; });
@@ -421,7 +421,7 @@
   }
 
   $('res-otra').addEventListener('click', function () {
-    form.reset(); $('f-fecha').value = hoyISO;
+    form.reset(); $('f-fecha').value = hoyISO; $('f-foto-info').textContent = T(AYUDA_COMPROBANTE);
     $('resultado').hidden = true; form.hidden = false; $('f-nombre').focus();
   });
 
@@ -435,12 +435,24 @@
     return !msg;
   }
 
-  $('a-fotos').addEventListener('change', function () {
-    var n = this.files.length;
-    $('a-fotos-info').textContent = !n ? 'Fotos de tu casa o de los daños. Nos ayudan a entender qué hace falta.'
-      : (n === 1 ? '1 foto lista para enviar.' : T('{n} fotos listas para enviar.', { n: n }));
-    marcarA('fotos', n > 4 ? 'Elige máximo 4 fotos.' : '');
-  });
+  /* Al elegir fotos se optimizan ahí mismo y se muestra cuánto pesan ya listas. */
+  var AYUDA_COMPROBANTE = 'Solo la ve el equipo organizador. Con ella confirmamos tu donación más rápido.';
+  var AYUDA_FOTOS = 'Fotos de tu casa o de los daños. Nos ayudan a entender qué hace falta.';
+  function avisoDePeso(input, info, ayuda, lado, maxKB, tope) {
+    var archivos = Array.prototype.slice.call(input.files).slice(0, tope);
+    if (!archivos.length) { info.textContent = T(ayuda); return; }
+    info.textContent = T('Optimizando…');
+    Promise.all(archivos.map(function (f) { return SB.comprimir(f, lado, maxKB); })).then(function (listos) {
+      if (Array.prototype.slice.call(input.files).slice(0, tope).some(function (f, i) { return f !== archivos[i]; })) return;
+      var antes = archivos.reduce(function (t, f) { return t + f.size; }, 0), ahora = listos.reduce(function (t, b) { return t + b.size; }, 0);
+      var n = archivos.length, cuantos = n === 1 ? T('1 archivo listo para enviar') : T('{n} fotos listas para enviar', { n: n });
+      info.textContent = cuantos + (ahora < antes * 0.95
+        ? T(': {a} (antes {b}).', { a: SB.peso(ahora), b: SB.peso(antes) })
+        : T(': {a}.', { a: SB.peso(ahora) }));
+    });
+  }
+  $('f-foto').addEventListener('change', function () { avisoDePeso(this, $('f-foto-info'), AYUDA_COMPROBANTE, 1400, 300, 1); });
+  $('a-fotos').addEventListener('change', function () { avisoDePeso(this, $('a-fotos-info'), AYUDA_FOTOS, 1280, 250, 4); });
 
   function validarAyuda() {
     var v = {
@@ -503,7 +515,7 @@
       var id = SB.uuid();
       boton.disabled = true; boton.textContent = v.fotos.length ? 'Subiendo fotos…' : 'Enviando…';
       var subidas = v.fotos.map(function (f, i) {
-        return SB.comprimir(f, 1600).then(function (blob) {
+        return SB.comprimir(f, 1280, 250).then(function (blob) {
           var ruta = 'pedidos/' + id + '/' + (i + 1) + (blob.type === 'image/png' ? '.png' : (blob.type === 'image/webp' ? '.webp' : '.jpg'));
           return SB.subir('privado', ruta, blob).then(function () { return ruta; });
         });
@@ -526,7 +538,7 @@
   });
 
   $('a-res-otra').addEventListener('click', function () {
-    formA.reset(); $('a-fotos-info').textContent = 'Fotos de tu casa o de los daños. Nos ayudan a entender qué hace falta.';
+    formA.reset(); $('a-fotos-info').textContent = T(AYUDA_FOTOS);
     $('a-resultado').hidden = true; formA.hidden = false; $('a-nombre').focus();
   });
 
