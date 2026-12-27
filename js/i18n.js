@@ -298,7 +298,7 @@ window.I18N = (function () {
     'Recaudado, gastado y saldo se calculan solos con las donaciones confirmadas y las facturas publicadas.': 'Raised, spent and balance are calculated automatically from confirmed donations and published receipts.',
     'Quién está detrás': 'Who is behind this',
     'Organiza {n}.': 'Organized by {n}.',
-    'Jóvenes que aman su tierrita.': 'Young people who love their homeland.',
+    'Jóvenes que aman su tierrita': 'Young people who love their homeland',
     'Organiza {n}, desde {c}.': 'Organized by {n}, from {c}.',
     ' Escríbenos a {e}.': ' Write to us at {e}.',
 

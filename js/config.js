@@ -42,7 +42,7 @@ window.CAMPANA = {
   // frase de "lema". Si algún día se llena "nombre", se muestra el nombre.
   organizador: {
     nombre: '',
-    lema: 'Jóvenes que aman su tierrita.',
+    lema: 'Jóvenes que aman su tierrita',
     ciudad: '',
     // WhatsApp con código de país y sin signos, por ejemplo 593991234567.
     whatsapp: '',

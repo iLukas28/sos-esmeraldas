@@ -89,6 +89,7 @@
       $('quien').hidden = false;
     } else if (o.lema) {
       $('quien-txt').textContent = T(o.lema);
+      $('quien-iconos').hidden = false;
       $('quien').hidden = false;
     }
     if (C.cifrasAl) {

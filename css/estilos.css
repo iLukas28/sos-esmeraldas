@@ -421,6 +421,8 @@ legend { padding: 0; margin-bottom: 10px; }
 @media (min-width: 900px) { .garantias { grid-template-columns: repeat(3, 1fr); gap: 40px; } .garantias li { border-top-color: var(--regla); } }
 .quien { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--linea); }
 .sec .quien h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; color: var(--suave); }
+.quien__iconos { white-space: nowrap; }
+.quien__bandera { display: inline-block; height: .8em; width: auto; margin-left: .3em; vertical-align: -.06em; }
 .quien p { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.03em; line-height: 1.2; color: var(--tinta); }
 
 /* Pie */
