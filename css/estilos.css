@@ -505,3 +505,28 @@ legend { padding: 0; margin-bottom: 10px; }
 .ver-clave:hover { color: var(--tinta); }
 .ver-clave .ojo-cerrado, .ver-clave[aria-pressed="true"] .ojo-abierto { display: none; }
 .ver-clave[aria-pressed="true"] .ojo-cerrado { display: block; }
+
+/* Cifras que vienen de la base: mientras cargan se ve un brillo, no un "$0". */
+.cargando .cifra-viva { color: transparent !important; border-radius: 8px; background: linear-gradient(90deg, var(--superficie-2) 25%, var(--borde) 50%, var(--superficie-2) 75%) 0 0 / 200% 100%; animation: brillo 1.3s linear infinite; user-select: none; }
+.cargando .cifra-oculta { visibility: hidden; }
+.cargando .anillo__corazon { opacity: .35; }
+@keyframes brillo { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .cargando .cifra-viva { animation: none; } }
+
+/* Visor de fotos */
+.galeria figure, .entrega__fotos a { cursor: zoom-in; }
+.visor { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #fff; overflow: hidden; }
+.visor::backdrop { background: rgba(2, 8, 5, .94); }
+.visor[open] { display: grid; place-items: center; animation: visor-entra .18s ease-out; }
+@keyframes visor-entra { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .visor[open] { animation: none; } }
+.visor__marco { margin: 0; display: grid; justify-items: center; gap: 12px; padding: 60px 12px 20px; max-width: 100%; }
+.visor__marco img { max-width: 100%; max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); width: auto; height: auto; object-fit: contain; border-radius: 10px; }
+.visor__marco figcaption { max-width: 60ch; text-align: center; font-size: .95rem; line-height: 1.45; color: rgba(255, 255, 255, .9); }
+.visor__cuenta { color: rgba(255, 255, 255, .6); white-space: nowrap; }
+.visor__btn { position: absolute; z-index: 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .28); background: rgba(6, 16, 11, .7); color: #fff; cursor: pointer; }
+.visor__btn:hover { border-color: #fff; }
+.visor__cerrar { top: 10px; right: 12px; }
+.visor__ant { left: 10px; top: 50%; transform: translateY(-50%); }
+.visor__sig { right: 10px; top: 50%; transform: translateY(-50%); }
+.visor__btn[hidden] { display: none; }

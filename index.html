@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://platform.twitter.com https://cdn.syndication.twimg.com; style-src 'self' 'unsafe-inline' https://platform.twitter.com https://*.twimg.com; img-src 'self' data: blob: https://hitxcfxysfzfswgpbzyx.supabase.co https://*.twimg.com https://*.twitter.com https://*.x.com; connect-src 'self' https://hitxcfxysfzfswgpbzyx.supabase.co https://*.twitter.com https://*.twimg.com; frame-src https://www.google.com https://maps.google.com https://platform.twitter.com https://syndication.twitter.com; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/inicio.js?v=30"></script>
+<script src="js/inicio.js?v=32"></script>
 <title>SOS Esmeraldas | Ayuda para las familias afectadas por las inundaciones</title>
 <meta name="description" content="Dona, lleva víveres o pide ayuda. Colecta ciudadana por las inundaciones y deslizamientos en Esmeraldas, Ecuador. Cada donación y cada factura se publican.">
 <link rel="canonical" href="https://sosesmeraldas.com/">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="sitio.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%23fff'/%3E%3Cpath d='M1 17c5-3 10-3 15 0s10 3 15 0v6a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8z' fill='%230f7a55'/%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='none' stroke='%230f7a55' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="fuentes/figtree-latin-800-normal.woff2" crossorigin>
-<link rel="stylesheet" href="css/estilos.css?v=30">
+<link rel="stylesheet" href="css/estilos.css?v=32">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"SOS Esmeraldas","url":"https://sosesmeraldas.com/","inLanguage":["es","en"],"description":"Dona, lleva víveres o pide ayuda. Colecta ciudadana por las inundaciones y deslizamientos en Esmeraldas, Ecuador. Cada donación y cada factura se publican.","image":"https://sosesmeraldas.com/og.jpg"}
 </script>
@@ -100,19 +100,19 @@
       <div class="marcador__principal">
         <div>
           <p class="marcador__lbl">Recaudado y verificado</p>
-          <p class="marcador__num"><span id="m-recaudado">$0</span><span class="marcador__meta" id="m-meta-txt">de $10.000</span></p>
-          <p class="pildora pildora--lima" id="m-falta">Faltan $10.000 para la meta</p>
+          <p class="marcador__num"><span class="cifra-viva" id="m-recaudado">$0</span><span class="marcador__meta" id="m-meta-txt">de $10.000</span></p>
+          <p class="pildora pildora--lima cifra-oculta" id="m-falta">Faltan $10.000 para la meta</p>
         </div>
         <div class="anillo" id="m-barra-caja" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Avance hacia la meta">
           <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="anillo__pista" cx="50" cy="50" r="42"/><circle class="anillo__avance" id="m-barra" cx="50" cy="50" r="42"/></svg>
           <span class="anillo__corazon" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
         </div>
-        <p class="marcador__pie" id="m-pie">Aún no hay donaciones. La primera puede ser la tuya.</p>
+        <p class="marcador__pie cifra-oculta" id="m-pie">Aún no hay donaciones. La primera puede ser la tuya.</p>
       </div>
       <dl class="marcador__datos">
-        <div><dt>Donaciones</dt><dd id="m-donaciones">0</dd></div>
-        <div><dt>Gastado con factura</dt><dd id="m-gastado">$0</dd></div>
-        <div><dt>Saldo disponible</dt><dd id="m-saldo">$0</dd></div>
+        <div><dt>Donaciones</dt><dd class="cifra-viva" id="m-donaciones">0</dd></div>
+        <div><dt>Gastado con factura</dt><dd class="cifra-viva" id="m-gastado">$0</dd></div>
+        <div><dt>Saldo disponible</dt><dd class="cifra-viva" id="m-saldo">$0</dd></div>
       </dl>
     </aside>
   </div>
@@ -128,22 +128,22 @@
 
     <ul class="cifras">
       <li class="cifra cifra--crit">
-        <p class="cifra__n"><span data-cuenta="17">17</span><span>+</span></p>
+        <p class="cifra__n"><span data-cifra="17">17</span><span>+</span></p>
         <p class="cifra__t">personas fallecidas</p>
         <p class="cifra__d">Por deslizamientos y colapso de viviendas el 25 de diciembre. Es el saldo oficial; El Universo reporta 18.</p>
       </li>
       <li class="cifra">
-        <p class="cifra__n"><span data-cuenta="34806">34.806</span></p>
+        <p class="cifra__n"><span data-cifra="34806">34.806</span></p>
         <p class="cifra__t">damnificados en la provincia</p>
         <p class="cifra__d">Acumulado desde el 29 de agosto, cuando se declaró la alerta roja por El Niño.</p>
       </li>
       <li class="cifra">
-        <p class="cifra__n"><span data-cuenta="17255">17.255</span></p>
+        <p class="cifra__n"><span data-cifra="17255">17.255</span></p>
         <p class="cifra__t">personas afectadas</p>
         <p class="cifra__d">En el mismo periodo, según la Secretaría de Gestión de Riesgos.</p>
       </li>
       <li class="cifra">
-        <p class="cifra__n"><span data-cuenta="2">2</span></p>
+        <p class="cifra__n"><span data-cifra="2">2</span></p>
         <p class="cifra__t">albergues abiertos</p>
         <p class="cifra__d">U. E. Margarita Cortés en Esmeraldas, con 115 personas la noche del 25, y un plantel en Atacames para 100.</p>
       </li>
@@ -548,11 +548,11 @@
     </header>
 
     <div class="balance">
-      <div class="balance__c"><p>Recaudado</p><strong id="t-recaudado">$0</strong></div>
+      <div class="balance__c"><p>Recaudado</p><strong class="cifra-viva" id="t-recaudado">$0</strong></div>
       <div class="balance__op" aria-hidden="true">−</div>
-      <div class="balance__c"><p>Gastado con factura</p><strong id="t-gastado">$0</strong></div>
+      <div class="balance__c"><p>Gastado con factura</p><strong class="cifra-viva" id="t-gastado">$0</strong></div>
       <div class="balance__op" aria-hidden="true">=</div>
-      <div class="balance__c balance__c--saldo"><p>Saldo por usar</p><strong id="t-saldo">$0</strong></div>
+      <div class="balance__c balance__c--saldo"><p>Saldo por usar</p><strong class="cifra-viva" id="t-saldo">$0</strong></div>
     </div>
 
     <div class="categorias" id="categorias" hidden></div>
@@ -581,6 +581,17 @@
 
 </main>
 
+<!-- Visor para ampliar las fotos -->
+<dialog class="visor" id="visor" aria-label="Foto ampliada">
+  <button class="visor__btn visor__cerrar" id="visor-cerrar" type="button" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="visor__btn visor__ant" id="visor-ant" type="button" aria-label="Foto anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button class="visor__btn visor__sig" id="visor-sig" type="button" aria-label="Foto siguiente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <figure class="visor__marco">
+    <img id="visor-img" alt="">
+    <figcaption><span id="visor-pie" data-sin-traducir></span> <span class="visor__cuenta" id="visor-cuenta" data-sin-traducir></span></figcaption>
+  </figure>
+</dialog>
+
 <footer class="pie">
   <div class="wrap pie__in">
     <div>
@@ -604,8 +615,8 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=30"></script>
-<script src="js/api.js?v=30"></script>
-<script src="js/app.js?v=30"></script>
+<script src="js/config.js?v=32"></script>
+<script src="js/api.js?v=32"></script>
+<script src="js/app.js?v=32"></script>
 </body>
 </html>

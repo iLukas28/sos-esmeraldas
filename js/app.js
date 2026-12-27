@@ -191,7 +191,7 @@ function iniciarSitio() {
 
   function pintarTotales(ok, gas) {
     var rec = suma(ok), gasto = suma(gas), saldo = rec - gasto, meta = Number(C.metaUSD) || 0;
-    $('m-recaudado').textContent = usd(rec);
+    subir($('m-recaudado'), rec);
     $('m-donaciones').textContent = ok.length;
     $('m-gastado').textContent = usd(gasto);
     $('m-saldo').textContent = usd(saldo);
@@ -224,9 +224,11 @@ function iniciarSitio() {
     validas.forEach(function (e) {
       var art = el('article', 'entrega'), marco = el('div', 'entrega__marco'), tira = el('div', 'entrega__fotos');
       var fotos = e.fotos.filter(function (n) { return /^[A-Za-z0-9._-]+$/.test(String(n)); }).slice(0, 4);
+      var grandes = fotos.map(function (n) { return { url: SB.urlPublica('entregas', n), texto: [e.lugar, e.descripcion].filter(Boolean).join('. ') }; });
       fotos.forEach(function (n, i) {
         var url = SB.urlPublica('entregas', n), a = el('a'), img = el('img');
         a.href = url; a.target = '_blank'; a.rel = 'noopener';
+        a.addEventListener('click', function (ev) { ev.preventDefault(); abrirVisor(grandes, i); });
         img.src = url; img.alt = T('Foto {i} de la entrega en {l}', { i: i + 1, l: e.lugar || '' }); img.loading = 'lazy'; img.decoding = 'async';
         img.width = 800; img.height = 600;
         a.appendChild(img); tira.appendChild(a);
@@ -249,8 +251,15 @@ function iniciarSitio() {
     var validas = (fotos || []).filter(function (f) { return /^(fotos\/|https:\/\/)/.test(String(f.archivo || '')); });
     if (!validas.length) return;
     var g = $('galeria');
-    validas.forEach(function (f) {
+    var grandes = validas.map(function (f) {
+      return { url: f.archivo, texto: [T(f.descripcion || ''), f.credito ? T('Foto: {c}', { c: f.credito }) : ''].filter(Boolean).join(' ') };
+    });
+    validas.forEach(function (f, i) {
       var fig = el('figure');
+      fig.tabIndex = 0; fig.setAttribute('role', 'button');
+      fig.setAttribute('aria-label', T('Ampliar foto: {d}', { d: T(f.descripcion || '') }));
+      fig.addEventListener('click', function () { abrirVisor(grandes, i); });
+      fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirVisor(grandes, i); } });
       var img = el('img');
       var desc = T(f.descripcion || '');
       img.src = f.archivo; img.alt = desc; img.loading = 'lazy'; img.decoding = 'async';
@@ -336,20 +345,28 @@ function iniciarSitio() {
   }
 
   function cargar() {
-    var conBase = SB.activo && !DEMO;
+    var conBase = SB.activo && !DEMO, raiz = document.documentElement, habiaGuardado = false;
     if (conBase) {
       try {
         var g = JSON.parse(localStorage.getItem(GUARDADO) || 'null');
-        if (g && Array.isArray(g.don) && Array.isArray(g.gas)) pintarCifras(g.don, g.gas, g.ent);
+        if (g && Array.isArray(g.don) && Array.isArray(g.gas)) { yaConto = true; pintarCifras(g.don, g.gas, g.ent); habiaGuardado = true; }
       } catch (e) { /* sin almacenamiento o dato dañado: se espera a la red */ }
+      /* Sin cifras guardadas, se muestra un brillo de carga en vez de "$0". */
+      if (!habiaGuardado) raiz.classList.add('cargando');
     }
     var fuente = conBase
       ? Promise.all([desdeBase(), leer('fotos.json')]).then(function (r) { r[0][2] = r[1]; return r[0]; })
       : Promise.all([leer('donaciones.json'), leer('gastos.json'), DEMO ? Promise.resolve([]) : leer('fotos.json')]);
     fuente.then(function (r) {
       var don = r[0], gas = r[1];
+      raiz.classList.remove('cargando');
       if (don === null || gas === null) {
-        $('m-pie').textContent = 'No pudimos cargar las cifras. Recarga la página en un momento.';
+        $('m-pie').textContent = T('No pudimos cargar las cifras. Recarga la página en un momento.');
+        if (!habiaGuardado) {
+          /* Sin datos no se afirma "$0": se deja una raya. */
+          document.querySelectorAll('.cifra-viva').forEach(function (n) { n.textContent = '—'; });
+          $('m-falta').hidden = true;
+        }
       } else if (conBase) {
         try { localStorage.setItem(GUARDADO, JSON.stringify({ don: don, gas: gas, ent: r[3] || [] })); } catch (e) { /* sin almacenamiento */ }
       }
@@ -608,25 +625,59 @@ function iniciarSitio() {
   });
 
   /* ── Cifras que cuentan hacia arriba al entrar en pantalla ── */
-  function contar() {
+  /* Las cifras de la emergencia se muestran fijas, con el formato del idioma. */
+  function cifrasFijas() {
+    document.querySelectorAll('[data-cifra]').forEach(function (n) {
+      n.textContent = Number(n.getAttribute('data-cifra')).toLocaleString(LOC, { useGrouping: 'always' });
+    });
+  }
+
+  /* Lo recaudado sube contando la primera vez que se pinta con datos reales. */
+  var yaConto = false;
+  function subir(nodo, fin) {
     var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var nodos = document.querySelectorAll('[data-cuenta]');
-    if (quieto || !('IntersectionObserver' in window) || !nodos.length) return;
-    var io = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        io.unobserve(en.target);
-        var nodo = en.target, fin = Number(nodo.getAttribute('data-cuenta')), t0 = null, dur = 1300;
-        function paso(t) {
-          if (t0 === null) t0 = t;
-          var k = Math.min(1, (t - t0) / dur), suave = 1 - Math.pow(1 - k, 3);
-          nodo.textContent = Math.round(fin * suave).toLocaleString(LOC, { useGrouping: 'always' });
-          if (k < 1) requestAnimationFrame(paso);
-        }
-        requestAnimationFrame(paso);
-      });
-    }, { threshold: .6 });
-    nodos.forEach(function (n) { io.observe(n); });
+    if (quieto || yaConto || !(fin > 0) || !window.requestAnimationFrame) { nodo.textContent = usd(fin); return; }
+    yaConto = true;
+    var t0 = null, dur = 900;
+    (function paso(t) {
+      if (t0 === null) t0 = t || 0;
+      var k = Math.min(1, ((t || 0) - t0) / dur), suave = 1 - Math.pow(1 - k, 3);
+      nodo.textContent = usd(k < 1 ? Math.round(fin * suave) : fin);
+      if (k < 1) requestAnimationFrame(paso);
+    })(performance.now());
+  }
+
+  /* ── Visor: amplía una foto sobre la página ── */
+  var visor = $('visor'), visorFotos = [], visorI = 0;
+  function visorPinta() {
+    var f = visorFotos[visorI]; if (!f) return;
+    $('visor-img').src = f.url; $('visor-img').alt = f.texto || '';
+    $('visor-pie').textContent = f.texto || '';
+    $('visor-cuenta').textContent = visorFotos.length > 1 ? T('{i} de {n}', { i: visorI + 1, n: visorFotos.length }) : '';
+    $('visor-ant').hidden = $('visor-sig').hidden = visorFotos.length < 2;
+  }
+  function visorMueve(d) { visorI = (visorI + d + visorFotos.length) % visorFotos.length; visorPinta(); }
+  function abrirVisor(fotos, i) {
+    if (!visor || typeof visor.showModal !== 'function') { window.open(fotos[i].url, '_blank', 'noopener'); return; }
+    visorFotos = fotos; visorI = i; visorPinta(); visor.showModal();
+  }
+  if (visor) {
+    $('visor-cerrar').addEventListener('click', function () { visor.close(); });
+    $('visor-ant').addEventListener('click', function () { visorMueve(-1); });
+    $('visor-sig').addEventListener('click', function () { visorMueve(1); });
+    visor.addEventListener('click', function (e) { if (e.target === visor || e.target.classList.contains('visor__marco')) visor.close(); });
+    visor.addEventListener('keydown', function (e) {
+      if (visorFotos.length < 2) return;
+      if (e.key === 'ArrowLeft') visorMueve(-1); else if (e.key === 'ArrowRight') visorMueve(1);
+    });
+    var x0 = null;
+    visor.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    visor.addEventListener('touchend', function (e) {
+      if (x0 === null || visorFotos.length < 2) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) visorMueve(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    visor.addEventListener('close', function () { $('visor-img').removeAttribute('src'); });
   }
 
   /* ── Tema e idioma ── */
@@ -676,7 +727,7 @@ function iniciarSitio() {
 
   pintarConfig();
   pintarPublicaciones();
-  contar();
+  cifrasFijas();
   cargar();
 }
 /* En inglés se espera a que llegue el diccionario; en español se empieza de una. */
