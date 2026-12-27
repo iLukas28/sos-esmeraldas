@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://ilukas28.github.io/sos-esmeraldas/sitemap.xml
+Sitemap: https://sosesmeraldas.com/sitemap.xml

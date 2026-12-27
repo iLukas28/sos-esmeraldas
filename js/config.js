@@ -81,7 +81,7 @@ window.CAMPANA = {
   },
 
   // Dirección pública del sitio: se usa en los botones de compartir.
-  url: 'https://ilukas28.github.io/sos-esmeraldas/',
+  url: 'https://sosesmeraldas.com/',
 
   // Repositorio público: se usa para enlazar el historial de cambios.
   repo: 'https://github.com/iLukas28/sos-esmeraldas',
