@@ -92,6 +92,13 @@ function iniciarSitio() {
       $('quien-iconos').hidden = false;
       $('quien').hidden = false;
     }
+    if (o.telefono) {
+      var tel = 'tel:+' + String(o.telefono).replace(/\D/g, '');
+      $('quien-tel').textContent = o.telefono; $('quien-tel').href = tel; $('quien-contacto').hidden = false;
+      $('pie-tel').textContent = o.telefono; $('pie-tel').href = tel; $('pie-contacto').hidden = false;
+      if (o.whatsapp) { $('quien-wa').href = 'https://wa.me/' + String(o.whatsapp).replace(/\D/g, ''); $('quien-wa-caja').hidden = false; }
+      $('quien').hidden = false;
+    }
     if (C.cifrasAl) {
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(C.cifrasAl);
       if (m) {
@@ -209,6 +216,35 @@ function iniciarSitio() {
     }
   }
 
+  /* Entregas publicadas por el equipo: fotos, fecha, lugar y relato. */
+  function pintarEntregas(lista) {
+    var validas = (lista || []).filter(function (e) { return e && Array.isArray(e.fotos) && e.fotos.length; });
+    var caja = $('lista-entregas');
+    caja.textContent = '';
+    validas.forEach(function (e) {
+      var art = el('article', 'entrega'), marco = el('div', 'entrega__marco'), tira = el('div', 'entrega__fotos');
+      var fotos = e.fotos.filter(function (n) { return /^[A-Za-z0-9._-]+$/.test(String(n)); }).slice(0, 4);
+      fotos.forEach(function (n, i) {
+        var url = SB.urlPublica('entregas', n), a = el('a'), img = el('img');
+        a.href = url; a.target = '_blank'; a.rel = 'noopener';
+        img.src = url; img.alt = T('Foto {i} de la entrega en {l}', { i: i + 1, l: e.lugar || '' }); img.loading = 'lazy'; img.decoding = 'async';
+        img.width = 800; img.height = 600;
+        a.appendChild(img); tira.appendChild(a);
+      });
+      marco.appendChild(tira);
+      if (fotos.length > 1) marco.appendChild(el('span', 'entrega__cuantas', T('{n} fotos, desliza', { n: fotos.length })));
+      art.appendChild(marco);
+      var txt = el('div', 'entrega__txt');
+      txt.appendChild(el('p', 'entrega__meta', fecha(e.fecha)));
+      var lugar = el('p', 'entrega__lugar', e.lugar || ''); lugar.setAttribute('data-sin-traducir', '');
+      var desc = el('p', 'entrega__desc', e.descripcion || ''); desc.setAttribute('data-sin-traducir', '');
+      txt.appendChild(lugar); txt.appendChild(desc);
+      art.appendChild(txt);
+      caja.appendChild(art);
+    });
+    $('entregas').hidden = validas.length === 0;
+  }
+
   function pintarFotos(fotos) {
     var validas = (fotos || []).filter(function (f) { return /^(fotos\/|https:\/\/)/.test(String(f.archivo || '')); });
     if (!validas.length) return;
@@ -264,7 +300,7 @@ function iniciarSitio() {
     } else { cargar(); }
   }
 
-  function armar(resumen, donantes, gastos) {
+  function armar(resumen, donantes, gastos, entregas) {
     var don = (donantes || []).map(function (d) {
       return { nombre: d.publicar_como, monto: d.monto, fecha: d.fecha, mensaje: d.mensaje, verificada: true };
     });
@@ -274,23 +310,25 @@ function iniciarSitio() {
       return { fecha: g.fecha, concepto: g.concepto, categoria: g.categoria, proveedor: g.proveedor, monto: g.monto,
         entregadoEn: g.entregado_en, factura: g.factura_path ? SB.urlPublica('facturas', g.factura_path) : '' };
     });
-    return [don, gas, null];
+    return [don, gas, null, entregas || []];
   }
   /* Una sola consulta trae todo; si esa función no existe todavía, se usan las tres de antes. */
   function desdeBase() {
     return SB.rpc('portada_publica').then(function (p) {
       if (!p || !p.resumen) throw new Error('sin datos');
-      return armar(p.resumen, p.donantes, p.gastos);
+      return armar(p.resumen, p.donantes, p.gastos, p.entregas);
     }).catch(function () {
-      return Promise.all([SB.rpc('resumen_publico'), SB.rpc('donantes_publicos'), SB.listar('gastos', 'select=*&order=fecha.desc')])
-        .then(function (r) { return armar(Array.isArray(r[0]) ? r[0][0] : r[0], r[1], r[2]); });
-    }).catch(function () { return [null, null, null]; });
+      return Promise.all([SB.rpc('resumen_publico'), SB.rpc('donantes_publicos'), SB.listar('gastos', 'select=*&order=fecha.desc'),
+        SB.listar('entregas', 'select=*&order=fecha.desc').catch(function () { return []; })])
+        .then(function (r) { return armar(Array.isArray(r[0]) ? r[0][0] : r[0], r[1], r[2], r[3]); });
+    }).catch(function () { return [null, null, null, []]; });
   }
 
   /* Las últimas cifras vistas se guardan en el teléfono: la próxima visita las muestra al
      instante mientras llegan las nuevas. Son los mismos datos públicos de la página. */
   var GUARDADO = 'sos-cifras';
-  function pintarCifras(don, gas) {
+  function pintarCifras(don, gas, ent) {
+    pintarEntregas(ent);
     var ok = pintarDonantes(don);
     pintarGastos(gas);
     pintarTotales(ok, gas);
@@ -302,7 +340,7 @@ function iniciarSitio() {
     if (conBase) {
       try {
         var g = JSON.parse(localStorage.getItem(GUARDADO) || 'null');
-        if (g && Array.isArray(g.don) && Array.isArray(g.gas)) pintarCifras(g.don, g.gas);
+        if (g && Array.isArray(g.don) && Array.isArray(g.gas)) pintarCifras(g.don, g.gas, g.ent);
       } catch (e) { /* sin almacenamiento o dato dañado: se espera a la red */ }
     }
     var fuente = conBase
@@ -313,9 +351,9 @@ function iniciarSitio() {
       if (don === null || gas === null) {
         $('m-pie').textContent = 'No pudimos cargar las cifras. Recarga la página en un momento.';
       } else if (conBase) {
-        try { localStorage.setItem(GUARDADO, JSON.stringify({ don: don, gas: gas })); } catch (e) { /* sin almacenamiento */ }
+        try { localStorage.setItem(GUARDADO, JSON.stringify({ don: don, gas: gas, ent: r[3] || [] })); } catch (e) { /* sin almacenamiento */ }
       }
-      if (don !== null && gas !== null) pintarCifras(don, gas);
+      if (don !== null && gas !== null) pintarCifras(don, gas, conBase ? r[3] : []);
       pintarFotos(r[2]);
     });
   }

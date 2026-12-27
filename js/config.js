@@ -44,8 +44,10 @@ window.CAMPANA = {
     nombre: '',
     lema: 'Jóvenes que aman su tierrita',
     ciudad: '',
+    // Teléfono de contacto, tal como se muestra en la página.
+    telefono: '+1 (518) 903-1650',
     // WhatsApp con código de país y sin signos, por ejemplo 593991234567.
-    whatsapp: '',
+    whatsapp: '15189031650',
     correo: ''
   },
 

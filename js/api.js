@@ -68,6 +68,10 @@ window.SB = (function () {
         method: 'POST', headers: cab({ 'Content-Type': blob.type || 'application/octet-stream' }), body: blob
       });
     },
+    /* Borra un archivo del almacén (solo el equipo puede). */
+    quitar: function (bucket, ruta) {
+      return pedir('/storage/v1/object/' + bucket + '/' + rutaSegura(ruta), { method: 'DELETE', headers: cab() });
+    },
     descargar: function (bucket, ruta) {
       return pedir('/storage/v1/object/authenticated/' + bucket + '/' + rutaSegura(ruta), { headers: cab() })
         .then(function (r) { return r.blob(); });

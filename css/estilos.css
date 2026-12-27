@@ -425,7 +425,29 @@ legend { padding: 0; margin-bottom: 10px; }
 .sec .quien h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; color: var(--suave); }
 .quien__iconos { white-space: nowrap; }
 .quien__bandera { display: inline-block; height: .8em; width: auto; margin-left: .3em; vertical-align: -.06em; }
-.quien p { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.03em; line-height: 1.2; color: var(--tinta); }
+.quien__lema { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.03em; line-height: 1.2; color: var(--tinta); }
+.quien__contacto { margin-top: 10px; color: var(--texto); }
+.quien__contacto a { font-weight: 700; }
+
+/* Entregas */
+.entregas { display: grid; gap: 20px; }
+@media (min-width: 720px) { .entregas { grid-template-columns: repeat(2, 1fr); gap: 24px; } }
+@media (min-width: 1100px) { .entregas { grid-template-columns: repeat(3, 1fr); } }
+.entrega { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-g); overflow: hidden; min-width: 0; }
+.entrega__marco { position: relative; }
+.entrega__fotos { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--verde-hondo); }
+.entrega__fotos::-webkit-scrollbar { display: none; }
+.entrega__fotos a { display: block; scroll-snap-align: center; }
+.entrega__fotos img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.entrega__cuantas { position: absolute; right: 12px; bottom: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(3, 12, 8, .78); color: #fff; font-size: .8rem; font-weight: 700; pointer-events: none; }
+.entrega__txt { padding: 18px 20px 22px; }
+.entrega__meta { font-size: .88rem; font-weight: 600; color: var(--suave); }
+.entrega__lugar { margin-top: 2px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; line-height: 1.2; color: var(--tinta); }
+.entrega__desc { margin-top: 8px; color: var(--texto); font-size: .97rem; white-space: pre-line; overflow-wrap: anywhere; }
+.form-entrega { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-g); padding: 24px; margin-bottom: 22px; }
+.form-entrega h3 { font-size: 1.4rem; }
+.ficha__mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ficha__mini img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); }
 
 /* Pie */
 .pie { background: #05100a; color: rgba(255, 255, 255, .72); padding: 56px 0; font-size: .92rem; border-top: 1px solid var(--linea); }

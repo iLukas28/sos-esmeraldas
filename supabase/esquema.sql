@@ -213,3 +213,47 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.portada_publica() from public;
 grant execute on function public.portada_publica() to anon, authenticated;
+
+-- ───────── Entregas: fotos y relato de la ayuda que ya llegó ─────────
+create table if not exists public.entregas (
+  id uuid primary key default gen_random_uuid(),
+  creado timestamptz not null default now(),
+  fecha date not null,
+  lugar text not null check (char_length(lugar) between 1 and 160),
+  descripcion text not null check (char_length(descripcion) between 1 and 600),
+  fotos text[] not null default '{}' check (cardinality(fotos) between 1 and 4
+    and array_to_string(fotos, '|') ~ '^([A-Za-z0-9._-]+(\||$))+$')
+);
+alter table public.entregas enable row level security;
+drop policy if exists "entregas: todos leen" on public.entregas;
+create policy "entregas: todos leen" on public.entregas for select to anon, authenticated using (true);
+drop policy if exists "entregas: el equipo escribe" on public.entregas;
+create policy "entregas: el equipo escribe" on public.entregas for all to authenticated
+  using (public.es_admin()) with check (public.es_admin());
+revoke all on public.entregas from anon, authenticated;
+grant select on public.entregas to anon, authenticated;
+grant insert, update, delete on public.entregas to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
+  ('entregas', 'entregas', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+drop policy if exists "entregas: el equipo sube" on storage.objects;
+create policy "entregas: el equipo sube" on storage.objects
+  for insert to authenticated with check (bucket_id = 'entregas' and public.es_admin());
+drop policy if exists "entregas: el equipo lee" on storage.objects;
+create policy "entregas: el equipo lee" on storage.objects
+  for select to authenticated using (bucket_id = 'entregas' and public.es_admin());
+drop policy if exists "entregas: el equipo borra" on storage.objects;
+create policy "entregas: el equipo borra" on storage.objects
+  for delete to authenticated using (bucket_id = 'entregas' and public.es_admin());
+
+-- La portada trae también las entregas en la misma consulta.
+create or replace function public.portada_publica() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'resumen', public.resumen_publico(),
+    'donantes', coalesce((select json_agg(d) from public.donantes_publicos() d), '[]'::json),
+    'gastos', coalesce((select json_agg(g order by g.fecha desc) from public.gastos g), '[]'::json),
+    'entregas', coalesce((select json_agg(e order by e.fecha desc, e.creado desc) from public.entregas e), '[]'::json)
+  );
+$$;

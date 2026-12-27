@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://platform.twitter.com https://cdn.syndication.twimg.com; style-src 'self' 'unsafe-inline' https://platform.twitter.com https://*.twimg.com; img-src 'self' data: blob: https://hitxcfxysfzfswgpbzyx.supabase.co https://*.twimg.com https://*.twitter.com https://*.x.com; connect-src 'self' https://hitxcfxysfzfswgpbzyx.supabase.co https://*.twitter.com https://*.twimg.com; frame-src https://www.google.com https://maps.google.com https://platform.twitter.com https://syndication.twitter.com; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/inicio.js?v=27"></script>
+<script src="js/inicio.js?v=28"></script>
 <title>SOS Esmeraldas | Ayuda para las familias afectadas por las inundaciones</title>
 <meta name="description" content="Dona, lleva víveres o pide ayuda. Colecta ciudadana por las inundaciones y deslizamientos en Esmeraldas, Ecuador. Cada donación y cada factura se publican.">
 <link rel="canonical" href="https://ilukas28.github.io/sos-esmeraldas/">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="sitio.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%23fff'/%3E%3Cpath d='M1 17c5-3 10-3 15 0s10 3 15 0v6a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8z' fill='%230f7a55'/%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='none' stroke='%230f7a55' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="fuentes/figtree-latin-800-normal.woff2" crossorigin>
-<link rel="stylesheet" href="css/estilos.css?v=27">
+<link rel="stylesheet" href="css/estilos.css?v=28">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"SOS Esmeraldas","url":"https://ilukas28.github.io/sos-esmeraldas/","inLanguage":["es","en"],"description":"Dona, lleva víveres o pide ayuda. Colecta ciudadana por las inundaciones y deslizamientos en Esmeraldas, Ecuador. Cada donación y cada factura se publican.","image":"https://ilukas28.github.io/sos-esmeraldas/og.jpg"}
 </script>
@@ -198,6 +198,17 @@
 </section>
 
 <!-- ───────── Donar ───────── -->
+<!-- ───────── Entregas (se muestra cuando hay alguna) ───────── -->
+<section class="sec" id="entregas" hidden>
+  <div class="wrap">
+    <header class="sec__cab">
+      <h2>Entregas: así llega tu ayuda</h2>
+      <p>Fotos de lo que ya se compró y se entregó con las donaciones.</p>
+    </header>
+    <div class="entregas" id="lista-entregas"></div>
+  </div>
+</section>
+
 <section class="sec sec--verde" id="donar">
   <div class="wrap">
     <header class="sec__cab">
@@ -562,7 +573,8 @@
 
     <div class="quien" id="quien" hidden>
       <h3>Quién está detrás</h3>
-      <p><span id="quien-txt"></span><span class="quien__iconos" id="quien-iconos" data-sin-traducir hidden> <span aria-hidden="true">🌴</span><svg class="quien__bandera" viewBox="0 0 30 20" role="img" aria-label="Bandera de Esmeraldas"><rect width="30" height="20" rx="3" fill="#fff"/><path d="M0 10h30v7a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z" fill="#0f7a55"/><rect x=".5" y=".5" width="29" height="19" rx="2.5" fill="none" stroke="#0f7a55"/></svg></span></p>
+      <p class="quien__lema"><span id="quien-txt"></span><span class="quien__iconos" id="quien-iconos" data-sin-traducir hidden> <span aria-hidden="true">🌴</span><svg class="quien__bandera" viewBox="0 0 30 20" role="img" aria-label="Bandera de Esmeraldas"><rect width="30" height="20" rx="3" fill="#fff"/><path d="M0 10h30v7a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z" fill="#0f7a55"/><rect x=".5" y=".5" width="29" height="19" rx="2.5" fill="none" stroke="#0f7a55"/></svg></span></p>
+      <p class="quien__contacto" id="quien-contacto" hidden>Contacto: <a id="quien-tel" data-sin-traducir></a><span id="quien-wa-caja" hidden> · <a id="quien-wa" target="_blank" rel="noopener">WhatsApp</a></span></p>
     </div>
   </div>
 </section>
@@ -574,6 +586,7 @@
     <div>
       <p class="pie__marca"><svg class="logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><clipPath id="logo-clip-pie"><rect x="1" y="1" width="30" height="30" rx="8"/></clipPath></defs><g clip-path="url(#logo-clip-pie)"><rect width="32" height="32" fill="#fff"/><path class="logo__ola" d="M-32 17c5-3 11-3 16 0s11 3 16 0 11-3 16 0 11 3 16 0 11-3 16 0 11 3 16 0V34H-32z" fill="#0f7a55"/></g><rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="#0f7a55" stroke-width="2"/></svg> SOS Esmeraldas</p>
       <p>Iniciativa ciudadana independiente, sin relación con el Gobierno ni con Banco Pichincha.</p>
+      <p id="pie-contacto" hidden>Contacto: <a id="pie-tel" data-sin-traducir></a></p>
       <p class="pie__admin"><a href="admin.html" rel="nofollow">Acceso del equipo</a></p>
     </div>
     <div>
@@ -591,8 +604,8 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=27"></script>
-<script src="js/api.js?v=27"></script>
-<script src="js/app.js?v=27"></script>
+<script src="js/config.js?v=28"></script>
+<script src="js/api.js?v=28"></script>
+<script src="js/app.js?v=28"></script>
 </body>
 </html>

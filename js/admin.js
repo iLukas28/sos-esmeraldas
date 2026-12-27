@@ -355,7 +355,84 @@
       .then(function () { b.disabled = false; b.textContent = 'Publicar compra'; });
   });
 
-  function cargarTodo() { cargarPedidos(); cargarDonaciones(); cargarGastos(); }
+  /* ── Entregas ── */
+  function fichaEntrega(e) {
+    var f = el('article', 'ficha');
+    var cab = el('div', 'ficha__cab');
+    cab.appendChild(el('strong', null, e.lugar));
+    cab.appendChild(el('span', 'ficha__meta', fecha(e.fecha)));
+    f.appendChild(cab);
+    f.appendChild(el('p', 'ficha__txt', e.descripcion));
+    var mini = el('div', 'ficha__mini');
+    (e.fotos || []).forEach(function (n) {
+      var img = el('img'); img.src = SB.urlPublica('entregas', n); img.alt = 'Foto de la entrega'; img.loading = 'lazy';
+      mini.appendChild(img);
+    });
+    f.appendChild(mini);
+    var acc = el('div', 'ficha__acc');
+    var borrar = boton('Borrar', 'btn--peligro', function () {
+      if (borrar.getAttribute('data-seguro') !== '1') { borrar.setAttribute('data-seguro', '1'); borrar.textContent = 'Sí, borrar esta entrega y sus fotos'; return; }
+      borrar.disabled = true;
+      /* Primero la entrada, para que deje de verse; después las fotos del almacén. */
+      SB.borrar('entregas', e.id).then(function () {
+        return Promise.all((e.fotos || []).map(function (n) { return SB.quitar('entregas', n).catch(function () { return null; }); }));
+      }).then(cargarEntregas).catch(function (x) { borrar.disabled = false; fallo(x); });
+    });
+    acc.appendChild(borrar);
+    f.appendChild(acc);
+    return f;
+  }
+
+  function cargarEntregas() {
+    return SB.listar('entregas', 'select=*&order=fecha.desc,creado.desc').then(function (filas) {
+      var caja = $('lista-entregas'); caja.textContent = '';
+      filas.forEach(function (e) { caja.appendChild(fichaEntrega(e)); });
+      $('msg-entregas').textContent = filas.length ? (filas.length === 1 ? '1 entrega publicada.' : filas.length + ' entregas publicadas.') : 'Todavía no hay entregas publicadas.';
+    }).catch(function (x) { fallo(x, 'msg-entregas'); });
+  }
+
+  var AYUDA_ENTREGA = 'Las fotos se optimizan solas antes de subirlas.';
+  $('e-fecha').max = hoyISO(); $('e-fecha').value = hoyISO();
+  $('e-fotos').addEventListener('change', function () {
+    var archivos = Array.prototype.slice.call(this.files).slice(0, 4), info = $('e-fotos-info');
+    if (!archivos.length) { info.textContent = AYUDA_ENTREGA; return; }
+    info.textContent = 'Optimizando…';
+    Promise.all(archivos.map(function (f) { return SB.comprimir(f, 1600, 350); })).then(function (listos) {
+      var antes = archivos.reduce(function (t, f) { return t + f.size; }, 0), ahora = listos.reduce(function (t, b) { return t + b.size; }, 0);
+      info.textContent = (archivos.length === 1 ? '1 foto lista' : archivos.length + ' fotos listas') + ': ' + SB.peso(ahora) + (ahora < antes * 0.95 ? ' (antes ' + SB.peso(antes) + ').' : '.');
+    });
+  });
+  $('form-entrega').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var form = this, err = $('e-error'), archivos = Array.prototype.slice.call($('e-fotos').files);
+    var v = { fecha: $('e-fecha').value, lugar: $('e-lugar').value.trim(), descripcion: $('e-descripcion').value.trim() };
+    var msg = !v.fecha ? 'Elige la fecha de la entrega.' : !v.lugar ? 'Escribe dónde se entregó.' : !v.descripcion ? 'Cuenta qué se entregó.' :
+      !archivos.length ? 'Adjunta al menos una foto.' : archivos.length > 4 ? 'Máximo 4 fotos por entrega.' :
+      archivos.some(function (f) { return !/^image\//.test(f.type); }) ? 'Solo se pueden subir fotos.' : '';
+    err.textContent = msg; err.hidden = !msg;
+    if (msg) return;
+    var b = form.querySelector('button[type="submit"]'); b.disabled = true; b.textContent = 'Publicando…';
+    var id = SB.uuid(), subidas = [];
+    Promise.all(archivos.map(function (f, i) {
+      return SB.comprimir(f, 1600, 350).then(function (blob) {
+        var ext = blob.type === 'image/png' ? 'png' : (blob.type === 'image/webp' ? 'webp' : 'jpg');
+        var nombre = v.fecha + '-' + id.slice(0, 8) + '-' + (i + 1) + '.' + ext;
+        return SB.subir('entregas', nombre, blob).then(function () { subidas.push(nombre); return nombre; });
+      });
+    })).then(function (nombres) {
+      v.id = id; v.fotos = nombres;
+      return SB.insertar('entregas', v);
+    }).then(function () {
+      form.reset(); $('e-fecha').value = hoyISO(); $('e-fotos-info').textContent = AYUDA_ENTREGA;
+      return cargarEntregas();
+    }).catch(function (x) {
+      /* Si algo falló, no se dejan fotos sueltas en el almacén público. */
+      subidas.forEach(function (n) { SB.quitar('entregas', n).catch(function () {}); });
+      fallo(x); err.textContent = 'No se pudo publicar la entrega. Revisa las fotos (JPG, PNG o WebP) y tu conexión.'; err.hidden = false;
+    }).then(function () { b.disabled = false; b.textContent = 'Publicar entrega'; });
+  });
+
+  function cargarTodo() { cargarPedidos(); cargarDonaciones(); cargarGastos(); cargarEntregas(); }
 
   /* ── Arranque ── */
   function arrancar() {

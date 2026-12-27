@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://hitxcfxysfzfswgpbzyx.supabase.co; font-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hitxcfxysfzfswgpbzyx.supabase.co; connect-src https://hitxcfxysfzfswgpbzyx.supabase.co; font-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/inicio.js?v=27"></script>
+<script src="js/inicio.js?v=28"></script>
 <meta name="robots" content="noindex, nofollow">
 <title>Equipo · SOS Esmeraldas</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%23fff'/%3E%3Cpath d='M1 17c5-3 10-3 15 0s10 3 15 0v6a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8z' fill='%230f7a55'/%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='none' stroke='%230f7a55' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=27">
+<link rel="stylesheet" href="css/estilos.css?v=28">
 <link rel="apple-touch-icon" sizes="180x180" href="https://ilukas28.github.io/sos-esmeraldas/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://ilukas28.github.io/sos-esmeraldas/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://ilukas28.github.io/sos-esmeraldas/icono-192.png">
@@ -101,6 +101,7 @@
       <button class="tab" role="tab" data-tab="pedidos" aria-selected="true">Pedidos de ayuda <b id="n-pedidos">0</b></button>
       <button class="tab" role="tab" data-tab="donaciones" aria-selected="false">Donaciones <b id="n-donaciones">0</b></button>
       <button class="tab" role="tab" data-tab="gastos" aria-selected="false">Gastos y facturas</button>
+      <button class="tab" role="tab" data-tab="entregas" aria-selected="false">Entregas</button>
     </div>
 
     <div id="t-pedidos">
@@ -136,11 +137,28 @@
       <div class="fichas" id="lista-gastos"></div>
       <p class="estado-msg" id="msg-gastos">Cargando…</p>
     </div>
+    <div id="t-entregas" hidden>
+      <form class="form-entrega" id="form-entrega" novalidate>
+        <h3>Publicar una entrega</h3>
+        <div class="campo-fila">
+          <div class="campo"><label for="e-fecha">Fecha</label><input id="e-fecha" type="date" required></div>
+          <div class="campo"><label for="e-lugar">Dónde se entregó</label><input id="e-lugar" type="text" maxlength="160" placeholder="Albergue, barrio o sector" required></div>
+        </div>
+        <div class="campo"><label for="e-descripcion">Qué se entregó y a quiénes</label><textarea id="e-descripcion" rows="3" maxlength="600" required></textarea></div>
+        <div class="campo"><label for="e-fotos">Fotos <span class="opc">de 1 a 4</span></label><input id="e-fotos" type="file" accept="image/*" multiple required>
+          <p class="ayuda" id="e-fotos-info">Las fotos se optimizan solas antes de subirlas.</p>
+          <p class="ayuda">Estas fotos quedan públicas. No subas fotos donde se reconozca a niños ni a personas que no dieron permiso.</p></div>
+        <p class="error" id="e-error" hidden></p>
+        <button class="btn btn--verde" type="submit">Publicar entrega</button>
+      </form>
+      <div class="fichas" id="lista-entregas"></div>
+      <p class="estado-msg" id="msg-entregas">Cargando…</p>
+    </div>
   </section>
 </main>
 
-<script src="js/config.js?v=27"></script>
-<script src="js/api.js?v=27"></script>
-<script src="js/admin.js?v=27"></script>
+<script src="js/config.js?v=28"></script>
+<script src="js/api.js?v=28"></script>
+<script src="js/admin.js?v=28"></script>
 </body>
 </html>
