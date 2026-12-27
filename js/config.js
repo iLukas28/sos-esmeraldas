@@ -48,6 +48,9 @@ window.CAMPANA = {
     telefono: '+1 (518) 903-1650',
     // WhatsApp con código de país y sin signos, por ejemplo 593991234567.
     whatsapp: '15189031650',
+    // Redes de la colecta: dirección completa del perfil, sin parámetros.
+    x: 'https://x.com/sosesmeraldasec',
+    instagram: 'https://www.instagram.com/sos_esmeraldas.ec',
     correo: ''
   },
 

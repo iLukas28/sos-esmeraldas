@@ -428,6 +428,7 @@ legend { padding: 0; margin-bottom: 10px; }
 .quien__lema { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.03em; line-height: 1.2; color: var(--tinta); }
 .quien__contacto { margin-top: 10px; color: var(--texto); }
 .quien__contacto a { font-weight: 700; }
+.quien__redes { margin-top: 4px; }
 
 /* Entregas */
 .entregas { display: grid; gap: 20px; }

@@ -33,6 +33,8 @@ window.I18N = (function () {
     '{n} fotos, desliza': '{n} photos, swipe',
     'Foto {i} de la entrega en {l}': 'Photo {i} of the delivery in {l}',
     'Contacto:': 'Contact:',
+    'Síguenos:': 'Follow us:',
+    'Redes:': 'Social media:',
     '¿Donas desde el exterior?': 'Donating from abroad?',
     'Puedes enviar con los servicios de remesas de Banco Pichincha.': 'You can send through Banco Pichincha\'s remittance services.',
     'Desde Estados Unidos': 'From the United States',

@@ -99,6 +99,14 @@ function iniciarSitio() {
       if (o.whatsapp) { $('quien-wa').href = 'https://wa.me/' + String(o.whatsapp).replace(/\D/g, ''); $('quien-wa-caja').hidden = false; }
       $('quien').hidden = false;
     }
+    /* Redes: solo se enlazan si de verdad apuntan a x.com o instagram.com. */
+    var hayX = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]{1,15}$/.test(o.x || '');
+    var hayIG = /^https:\/\/www\.instagram\.com\/[A-Za-z0-9_.]{1,30}$/.test(o.instagram || '');
+    if (hayX) { $('quien-x').href = o.x; $('quien-x').hidden = false; $('pie-x').href = o.x; $('pie-x').hidden = false; }
+    if (hayIG) { $('quien-ig').href = o.instagram; $('quien-ig').hidden = false; $('pie-ig').href = o.instagram; $('pie-ig').hidden = false; }
+    $('quien-redes-sep').hidden = $('pie-redes-sep').hidden = !(hayX && hayIG);
+    $('quien-redes').hidden = $('pie-redes').hidden = !(hayX || hayIG);
+    if (hayX || hayIG) $('quien').hidden = false;
     if (C.cifrasAl) {
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(C.cifrasAl);
       if (m) {
