@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://platform.twitter.com https://cdn.syndication.twimg.com; style-src 'self' 'unsafe-inline' https://platform.twitter.com https://*.twimg.com; img-src 'self' data: blob: https://hitxcfxysfzfswgpbzyx.supabase.co https://*.twimg.com https://*.twitter.com https://*.x.com; connect-src 'self' https://hitxcfxysfzfswgpbzyx.supabase.co https://*.twitter.com https://*.twimg.com; frame-src https://www.google.com https://maps.google.com https://platform.twitter.com https://syndication.twitter.com; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/inicio.js?v=34"></script>
+<script src="js/inicio.js?v=35"></script>
 <title>SOS Esmeraldas | Ayuda para las familias afectadas por las inundaciones</title>
 <meta name="description" content="Dona, lleva víveres o pide ayuda. Colecta ciudadana por las inundaciones y deslizamientos en Esmeraldas, Ecuador. Cada donación y cada factura se publican.">
 <link rel="canonical" href="https://sosesmeraldas.com/">
@@ -35,7 +35,7 @@
 <link rel="manifest" href="sitio.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%23fff'/%3E%3Cpath d='M1 17c5-3 10-3 15 0s10 3 15 0v6a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8z' fill='%230f7a55'/%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='none' stroke='%230f7a55' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="fuentes/figtree-latin-800-normal.woff2" crossorigin>
-<link rel="stylesheet" href="css/estilos.css?v=34">
+<link rel="stylesheet" href="css/estilos.css?v=35">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"SOS Esmeraldas","url":"https://sosesmeraldas.com/","inLanguage":["es","en"],"description":"Dona, lleva víveres o pide ayuda. Colecta ciudadana por las inundaciones y deslizamientos en Esmeraldas, Ecuador. Cada donación y cada factura se publican.","image":"https://sosesmeraldas.com/og.jpg","sameAs":["https://x.com/sosesmeraldasec","https://www.instagram.com/sos_esmeraldas.ec"]}
 </script>
@@ -578,12 +578,35 @@
       <h3>Quién está detrás</h3>
       <p class="quien__lema"><span id="quien-txt"></span><span class="quien__iconos" id="quien-iconos" data-sin-traducir hidden> <span aria-hidden="true">🌴</span><svg class="quien__bandera" viewBox="0 0 30 20" role="img" aria-label="Bandera de Esmeraldas"><rect width="30" height="20" rx="3" fill="#fff"/><path d="M0 10h30v7a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z" fill="#0f7a55"/><rect x=".5" y=".5" width="29" height="19" rx="2.5" fill="none" stroke="#0f7a55"/></svg></span></p>
       <p class="quien__contacto" id="quien-contacto" hidden>Contacto: <a id="quien-tel" data-sin-traducir></a><span id="quien-wa-caja" hidden> · <a id="quien-wa" target="_blank" rel="noopener">WhatsApp</a></span></p>
-      <p class="quien__contacto quien__redes" id="quien-redes" hidden>Redes: <a id="quien-x" target="_blank" rel="noopener" hidden>X</a><span id="quien-redes-sep" hidden> · </span><a id="quien-ig" target="_blank" rel="noopener" hidden>Instagram</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Redes ================= -->
+<section class="redes" id="redes" hidden>
+  <div class="wrap redes__in">
+    <header class="redes__cab">
+      <div class="mascota mascota--redes" data-colibri="guia" aria-hidden="true"></div>
+      <h2>Sigue la colecta en redes</h2>
+      <p>Síguenos y comparte nuestras publicaciones: así llegan a más gente que puede ayudar.</p>
+    </header>
+    <div class="redes__lista">
+      <a class="red" id="red-x" target="_blank" rel="noopener" hidden>
+        <span class="red__nombre" data-sin-traducir>X</span>
+        <span class="red__usuario" id="red-x-usuario" data-sin-traducir></span>
+        <span class="red__ir">Seguir <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>
+      <a class="red" id="red-ig" target="_blank" rel="noopener" hidden>
+        <span class="red__nombre" data-sin-traducir>Instagram</span>
+        <span class="red__usuario" id="red-ig-usuario" data-sin-traducir></span>
+        <span class="red__ir">Seguir <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>
     </div>
   </div>
 </section>
 
 </main>
+
 
 <!-- Visor para ampliar las fotos -->
 <dialog class="visor" id="visor" aria-label="Foto ampliada">
@@ -619,9 +642,9 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=34"></script>
-<script src="js/api.js?v=34"></script>
-<script src="js/colibri.js?v=34"></script>
-<script src="js/app.js?v=34"></script>
+<script src="js/config.js?v=35"></script>
+<script src="js/api.js?v=35"></script>
+<script src="js/colibri.js?v=35"></script>
+<script src="js/app.js?v=35"></script>
 </body>
 </html>
