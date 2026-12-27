@@ -530,3 +530,87 @@ legend { padding: 0; margin-bottom: 10px; }
 .visor__ant { left: 10px; top: 50%; transform: translateY(-50%); }
 .visor__sig { right: 10px; top: 50%; transform: translateY(-50%); }
 .visor__btn[hidden] { display: none; }
+
+/* ===== Mascota: Colibrí de Esmeraldas ===== */
+.colibri { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Levitación: sube y baja despacio */
+.cb-flota { animation: cb-flotar 2.6s ease-in-out infinite alternate; }
+@keyframes cb-flotar { from { transform: translateY(6px); } to { transform: translateY(-8px); } }
+
+/* Postura general: cambia con el estado, con transición suave */
+.cb-pose { transform-origin: 150px 200px; transition: transform .65s cubic-bezier(.3, .8, .3, 1); }
+[data-estado="alerta"]  .cb-pose { transform: rotate(-5deg) translateY(-8px); }
+[data-estado="gracias"] .cb-pose { transform: rotate(7deg) translateY(4px); }
+
+/* Aleteo: muy rápido, como el de un colibrí. Cada ala gira sobre su hombro,
+   que es el origen (0,0) de su grupo. */
+.cb-ala { transform-origin: 0 0; animation: cb-aleteo 80ms linear infinite alternate; }
+.cb-ala--lejana { animation-delay: -40ms; }
+@keyframes cb-aleteo { from { transform: rotate(32deg); } to { transform: rotate(-36deg) scaleY(.88); } }
+/* Estela del ala: un abanico tenue que da la sensación de velocidad */
+.cb-estela { opacity: .17; }
+
+/* Cabeza: un gesto según el estado (por fuera) y un ladeo constante (por dentro) */
+.cb-gesto { transform-origin: 140px 174px; transition: transform .6s cubic-bezier(.3, .8, .3, 1); }
+[data-estado="alerta"]  .cb-gesto { transform: rotate(-5deg); }
+[data-estado="gracias"] .cb-gesto { transform: rotate(9deg); }
+.cb-cabeza { transform-origin: 140px 174px; animation: cb-ladeo 3.2s ease-in-out infinite alternate; }
+@keyframes cb-ladeo { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+
+/* Ojos grandes: parpadeo ocasional. En "gracias" se cierran en una sonrisa. */
+.cb-ojos { transition: opacity .25s ease; }
+.cb-ojo { transform-box: fill-box; transform-origin: center; animation: cb-parpadeo 4.4s infinite; }
+@keyframes cb-parpadeo { 0%, 91%, 100% { transform: scaleY(1); } 94.5% { transform: scaleY(.06); } }
+.cb-pupila { transition: transform .4s ease; transform-box: fill-box; transform-origin: center; }
+[data-estado="alerta"] .cb-pupila { transform: scale(.86); }
+.cb-ojos-felices { opacity: 0; transition: opacity .25s ease; }
+[data-estado="gracias"] .cb-ojos { opacity: 0; }
+[data-estado="gracias"] .cb-ojos-felices { opacity: 1; }
+/* Cejas: suben en "alerta" */
+.cb-cejas { transition: transform .4s ease; }
+[data-estado="alerta"] .cb-cejas { transform: translateY(-5px); }
+/* Mejillas: se encienden un poco más al agradecer */
+.cb-mejilla { opacity: .95; transition: opacity .4s ease; }
+[data-estado="gracias"] .cb-mejilla { opacity: 1; }
+
+/* Cola y triángulo de la pañoleta: un movimiento mínimo con el aire */
+.cb-cola { transform-origin: 106px 228px; animation: cb-cola 1.6s ease-in-out infinite alternate; }
+@keyframes cb-cola { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.cb-puntas { transform-origin: 142px 194px; animation: cb-puntas 1.1s ease-in-out infinite alternate; }
+@keyframes cb-puntas { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg); } }
+
+/* Cartel de aviso (estado "alerta") */
+.cb-cartel { opacity: 0; transform: translateY(-18px) scale(.55); transform-origin: 144px 250px; transition: opacity .35s ease, transform .55s cubic-bezier(.3, 1.3, .5, 1); }
+[data-estado="alerta"] .cb-cartel { opacity: 1; transform: none; }
+.cb-balanceo { transform-origin: 144px 248px; animation: cb-balanceo 2.2s ease-in-out infinite alternate; }
+@keyframes cb-balanceo { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.cb-pulso { transform-box: fill-box; transform-origin: center; animation: cb-pulso 1.9s ease-out infinite; }
+@keyframes cb-pulso { from { transform: scale(.8); opacity: .5; } to { transform: scale(1.4); opacity: 0; } }
+
+/* Destellos: brillan despacio alrededor (se apagan en "alerta") */
+.cb-destello { transform-box: fill-box; transform-origin: center; animation: cb-destello 2.4s ease-in-out infinite alternate; transition: opacity .3s ease; }
+.cb-destello--2 { animation-delay: -1.2s; }
+@keyframes cb-destello { from { transform: scale(.45) rotate(0deg); opacity: .35; } to { transform: scale(1) rotate(20deg); opacity: 1; } }
+[data-estado="alerta"] .cb-destellos { opacity: 0; }
+.cb-destellos { transition: opacity .3s ease; }
+
+/* Corazón (estado "gracias") */
+.cb-corazon { opacity: 0; transform: translate(226px, 196px) scale(.2); transition: opacity .35s ease, transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+[data-estado="gracias"] .cb-corazon { opacity: 1; transform: translate(246px, 222px) scale(1); }
+.cb-latido { animation: cb-latido 1.2s ease-in-out infinite alternate; }
+@keyframes cb-latido { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+/* Quien pidió menos movimiento ve a la mascota quieta, con las alas abiertas */
+@media (prefers-reduced-motion: reduce) {
+  .cb-flota, .cb-cabeza, .cb-ojo, .cb-cola, .cb-puntas, .cb-balanceo, .cb-latido, .cb-destello { animation: none; }
+  .cb-ala { animation: none; transform: rotate(8deg); }
+  .cb-pulso { animation: none; opacity: .3; }
+  .cb-pose, .cb-gesto, .cb-cartel, .cb-corazon { transition: none; }
+}
+.cb-pausa * { animation-play-state: paused !important; }
+.mascota { display: block; flex: none; pointer-events: none; }
+.mascota--mini { width: 76px; margin: -16px -4px -14px -10px; }
+.mascota--gracias { width: 148px; margin: -8px auto -10px; }
+.hero__ayuda { display: flex; align-items: center; gap: 8px; }
+/* ===== Mascota: fin ===== */

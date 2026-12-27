@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://platform.twitter.com https://cdn.syndication.twimg.com; style-src 'self' 'unsafe-inline' https://platform.twitter.com https://*.twimg.com; img-src 'self' data: blob: https://hitxcfxysfzfswgpbzyx.supabase.co https://*.twimg.com https://*.twitter.com https://*.x.com; connect-src 'self' https://hitxcfxysfzfswgpbzyx.supabase.co https://*.twitter.com https://*.twimg.com; frame-src https://www.google.com https://maps.google.com https://platform.twitter.com https://syndication.twitter.com; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/inicio.js?v=32"></script>
+<script src="js/inicio.js?v=33"></script>
 <title>SOS Esmeraldas | Ayuda para las familias afectadas por las inundaciones</title>
 <meta name="description" content="Dona, lleva víveres o pide ayuda. Colecta ciudadana por las inundaciones y deslizamientos en Esmeraldas, Ecuador. Cada donación y cada factura se publican.">
 <link rel="canonical" href="https://sosesmeraldas.com/">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="sitio.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%23fff'/%3E%3Cpath d='M1 17c5-3 10-3 15 0s10 3 15 0v6a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8z' fill='%230f7a55'/%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='none' stroke='%230f7a55' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="fuentes/figtree-latin-800-normal.woff2" crossorigin>
-<link rel="stylesheet" href="css/estilos.css?v=32">
+<link rel="stylesheet" href="css/estilos.css?v=33">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"SOS Esmeraldas","url":"https://sosesmeraldas.com/","inLanguage":["es","en"],"description":"Dona, lleva víveres o pide ayuda. Colecta ciudadana por las inundaciones y deslizamientos en Esmeraldas, Ecuador. Cada donación y cada factura se publican.","image":"https://sosesmeraldas.com/og.jpg"}
 </script>
@@ -92,7 +92,7 @@
       <a class="btn btn--linea" href="#compartir"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Compartir</span></a>
       <a class="btn btn--linea" href="#transparencia">Ver en qué se gasta</a>
     </div>
-    <p class="hero__ayuda">¿Te afectaron las lluvias? <a href="#ayuda">Pide ayuda aquí</a></p>
+    <p class="hero__ayuda"><span class="mascota mascota--mini" data-colibri="guia" aria-hidden="true"></span><span>¿Te afectaron las lluvias? <a href="#ayuda">Pide ayuda aquí</a></span></p>
     <p class="hero__nota">Iniciativa ciudadana independiente. No es una entidad del Gobierno.</p>
   </div>
   <div class="wrap">
@@ -295,6 +295,7 @@
         </form>
 
         <div class="resultado" id="resultado" hidden tabindex="-1">
+          <div class="mascota mascota--gracias" id="res-mascota" aria-hidden="true" hidden></div>
           <h4 id="res-titulo">Tu registro está listo</h4>
           <p id="res-texto"></p>
           <pre id="res-resumen"></pre>
@@ -477,6 +478,7 @@
         </form>
 
         <div class="resultado" id="a-resultado" hidden tabindex="-1">
+          <div class="mascota mascota--gracias" id="a-res-mascota" aria-hidden="true" hidden></div>
           <h4 id="a-res-titulo">Recibimos tu pedido</h4>
           <p id="a-res-texto"></p>
           <pre id="a-res-resumen" hidden></pre>
@@ -615,8 +617,9 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=32"></script>
-<script src="js/api.js?v=32"></script>
-<script src="js/app.js?v=32"></script>
+<script src="js/config.js?v=33"></script>
+<script src="js/api.js?v=33"></script>
+<script src="js/colibri.js?v=33"></script>
+<script src="js/app.js?v=33"></script>
 </body>
 </html>

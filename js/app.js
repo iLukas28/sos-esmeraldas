@@ -444,7 +444,17 @@ function iniciarSitio() {
     ].filter(Boolean).join('\n');
   }
 
-  function mostrarResultado(titulo, texto, v, conCanales) {
+  // La mascota agradece solo cuando el envío llegó de verdad.
+  function agradecer(id, llego) {
+    var caja = $(id);
+    if (!caja) return;
+    caja.hidden = !(llego && window.Colibri);
+    if (caja.hidden) return;
+    var svg = window.Colibri.poner(caja, 'guia');
+    setTimeout(function () { svg.setAttribute('data-estado', 'gracias'); }, 350);
+  }
+
+  function mostrarResultado(titulo, texto, v, conCanales, llego) {
     var o = C.organizador || {}, txt = resumen(v);
     $('res-titulo').textContent = titulo;
     $('res-texto').textContent = texto;
@@ -455,6 +465,7 @@ function iniciarSitio() {
     if (!wa.hidden) { wa.href = 'https://wa.me/' + String(o.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(txt); wa.target = '_blank'; }
     if (!mail.hidden) mail.href = 'mailto:' + o.correo + '?subject=' + encodeURIComponent('Registro de donación') + '&body=' + encodeURIComponent(txt);
     $('res-copiar').onclick = function () { copiar(txt, $('res-copiar'), 'Copiar registro'); };
+    agradecer('res-mascota', llego);
     form.hidden = true;
     $('resultado').hidden = false;
     $('resultado').focus();
@@ -485,7 +496,7 @@ function iniciarSitio() {
           comprobante: v.comprobante, comprobante_foto: ruta, contacto: v.contacto, mensaje: v.mensaje || null
         });
       }).then(function () {
-        mostrarResultado('Recibimos tu registro', 'Gracias. Tu donación aparecerá en la lista cuando el equipo la confirme contra el estado de cuenta.', v, false);
+        mostrarResultado('Recibimos tu registro', 'Gracias. Tu donación aparecerá en la lista cuando el equipo la confirme contra el estado de cuenta.', v, false, true);
       }).catch(function () {
         mostrarResultado('No se pudo enviar el registro', 'Falló la conexión. Vuelve a intentarlo o envíanos este resumen por otro canal para que tu donación quede registrada.', v, true);
       }).then(function () { boton.disabled = false; boton.textContent = 'Registrar mi donación'; });
@@ -570,7 +581,7 @@ function iniciarSitio() {
     ].filter(Boolean).join('\n');
   }
 
-  function resultadoAyuda(titulo, texto, v, manual) {
+  function resultadoAyuda(titulo, texto, v, manual, llego) {
     var o = C.organizador || {}, txt = resumenAyuda(v);
     $('a-res-titulo').textContent = titulo;
     $('a-res-texto').textContent = texto;
@@ -581,6 +592,7 @@ function iniciarSitio() {
     if (!wa.hidden) { wa.href = 'https://wa.me/' + String(o.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(txt); wa.target = '_blank'; }
     $('a-res-copiar').hidden = !manual;
     $('a-res-copiar').onclick = function () { copiar(txt, $('a-res-copiar'), 'Copiar pedido'); };
+    agradecer('a-res-mascota', llego);
     formA.hidden = true;
     $('a-resultado').hidden = false;
     $('a-resultado').focus();
@@ -608,7 +620,7 @@ function iniciarSitio() {
           personas: v.personas, necesidades: v.necesidades, mensaje: v.mensaje, fotos: rutas
         });
       }).then(function () {
-        resultadoAyuda('Recibimos tu pedido', T('Gracias por escribirnos, {n}. El equipo lo va a leer y te contactará al {c}. Si hay peligro inmediato, llama al 911.', { n: v.nombre, c: v.contacto }), v, false);
+        resultadoAyuda('Recibimos tu pedido', T('Gracias por escribirnos, {n}. El equipo lo va a leer y te contactará al {c}. Si hay peligro inmediato, llama al 911.', { n: v.nombre, c: v.contacto }), v, false, true);
       }).catch(function () {
         resultadoAyuda('No se pudo enviar tu pedido', 'Falló la conexión. Inténtalo de nuevo cuando tengas señal o envíanos este texto por otro canal.', v, true);
       }).then(function () { boton.disabled = false; boton.textContent = 'Enviar mi pedido de ayuda'; });
