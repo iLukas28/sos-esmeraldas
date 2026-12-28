@@ -89,6 +89,7 @@ function iniciarSitio() {
       $('quien').hidden = false;
     } else if (o.lema) {
       $('quien-txt').textContent = T(o.lema);
+      $('camp-org-txt').textContent = T(o.lema); $('camp-org').hidden = false;
       $('quien-iconos').hidden = false;
       $('quien').hidden = false;
     }
@@ -209,8 +210,8 @@ function iniciarSitio() {
       var pct = Math.min(100, rec / meta * 100), falta = Math.max(0, meta - rec);
       $('m-meta-txt').textContent = T('de {m}', { m: usd(meta) });
       $('m-falta').textContent = falta > 0 ? T('Faltan {x} para la meta', { x: usd(falta) }) : T('Meta alcanzada');
-      /* El anillo mide 263.9 de contorno; con algo recaudado se ve al menos un tramo. */
-      $('m-barra').style.strokeDashoffset = String(263.9 * (1 - (rec > 0 ? Math.max(2, pct) : 0) / 100));
+      /* Con algo recaudado, la barra muestra al menos un tramo. */
+      $('m-barra').style.width = (rec > 0 ? Math.max(2, pct) : 0) + '%';
       $('m-barra-caja').setAttribute('aria-valuenow', Math.round(pct));
     } else {
       $('m-meta-txt').textContent = '';
